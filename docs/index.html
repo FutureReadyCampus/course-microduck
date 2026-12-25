@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1"
+    />
+    <link rel="icon" href="data:," />
+    <title>Duck Island · Physical AI 탐험</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div id="brand">
+        <svg viewBox="0 0 60 60">
+          <circle cx="30" cy="30" r="28" fill="#ffcb45" />
+          <path
+            d="M12 31 Q25 35 27 26 A12 12 0 1 1 45 33 Q47 49 28 48 Q12 47 12 31"
+            fill="white"
+            stroke="#152f40"
+            stroke-width="3"
+          />
+          <path
+            d="M44 23L55 27L44 31Z"
+            fill="#ff822c"
+            stroke="#152f40"
+            stroke-width="2"
+          />
+          <circle cx="38" cy="23" r="3" />
+        </svg>
+        <div>DUCK ISLAND<small>PHYSICAL AI ADVENTURE</small></div>
+      </div>
+      <nav>
+        <button id="audio" aria-label="소리 켜기" title="소리 켜기"></button
+        ><button id="map" title="섬 지도 (M)" aria-label="섬 지도"></button
+        ><button id="book" title="탐험 일지 (J)"></button>
+      </nav>
+    </header>
+    <button id="quest"></button>
+    <div id="markers"></div>
+    <button id="radar" aria-label="미니맵 열기">
+      <canvas width="300" height="300"></canvas>
+    </button>
+    <div id="help">
+      <kbd>W A S D</kbd> 이동 <i></i> 드래그 시점 <i></i> <kbd>E</kbd> 미션
+      <i></i><kbd>M</kbd> 지도
+    </div>
+    <button id="action"></button>
+    <div id="stick"></div>
+    <dialog>
+      <button id="close" aria-label="닫기">×</button>
+      <article></article>
+    </dialog>
+    <script src="game.js"></script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "course-microduck",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node test.js",
+    "build": "esbuild main.js --bundle --minify --outfile=docs/game.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FutureReadyCampus/course-microduck.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/FutureReadyCampus/course-microduck/issues"
+  },
+  "homepage": "https://github.com/FutureReadyCampus/course-microduck#readme",
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3"
+  }
+}
