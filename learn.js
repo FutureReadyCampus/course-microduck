@@ -2,11 +2,11 @@
 // Schedule occasional exploration so every beginner sees the same comparison.
 export function bandit(root, rule) {
   root.innerHTML = `<h2>오리가 자주 고르는 걸음</h2>
-    <p>‘열 번 연습하기’를 눌러 보세요. 화면 속 오리가 두 가지 걸음을 한 번씩 해 봐요. 그 뒤에는 점수가 높았던 걸음을 더 자주 골라요. 가끔 다른 걸음도 해 봐요.</p>
+    <p>‘열 번 연습하기’를 눌러 보세요. 점수가 높은 걸음을 더 자주 골라요.</p>
     <section class="lab"><button>한 번 해 보기</button> <button>열 번 연습하기</button>
     <div id="stats" aria-live="polite" aria-atomic="true"></div>
     <button>처음부터 다시</button></section>
-    <p>위에서 점수 기준을 바꾸면 연습 기록이 지워져요. 다시 열 번 연습해 보고 어떤 걸음을 더 자주 고르는지 비교해 보세요.</p>`;
+    <p>점수 기준을 바꾸면 처음부터 다시 연습해요.</p>`;
   let count, avg;
   function draw() {
     const total = count[0] + count[1];

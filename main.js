@@ -139,7 +139,11 @@ function update() {
 }
 update();
 function show(html) {
+  ui.className = "";
   ui.innerHTML = html;
+  $(".tools small")?.remove();
+  if (ui.firstElementChild?.matches("small"))
+    $(".tools").prepend(ui.firstElementChild);
   if (!dlg.open) dlg.showModal();
   const heading = ui.querySelector("h1");
   heading.id = "heading";
@@ -150,13 +154,6 @@ function show(html) {
   for (let k in keys) keys[k] = false;
 }
 $("#close").onclick = () => dlg.close();
-function setSize(big) {
-  dlg.classList.toggle("large", big);
-  $("#size").textContent = big ? "원래 크기" : "글자 키우기";
-  localStorage.islandFont = big ? "large" : "normal";
-}
-setSize(localStorage.islandFont === "large");
-$("#size").onclick = () => setSize(!dlg.classList.contains("large"));
 $("#help").onclick = () =>
   show(
     "<h1>오리와 산책하기</h1><p>걷지 않아도 모든 이야기를 읽을 수 있어요. 아래 노란 버튼을 누르면 됩니다.</p><h2>컴퓨터에서</h2><p>키보드의 화살표를 누르면 오리가 그쪽으로 걸어요. 손을 떼면 멈춰요. 마우스로 풍경을 누른 채 좌우로 움직이면 주위를 둘러볼 수 있어요.</p><h2>휴대전화에서</h2><p>왼쪽 아래 동그라미를 손가락으로 밀면 걸어요. 풍경을 손가락으로 쓸면 다른 쪽을 바라봐요.</p><h2>길을 잃었다면</h2><p>위쪽의 ‘지도’를 누르고 가고 싶은 곳을 고르세요. 오리가 그곳에 바로 도착해요.</p>",
@@ -429,7 +426,7 @@ const choices = [
 ];
 const deeper = [
   "이 섬에서 화살표를 누르면 오리가 걷는 모습이 보입니다. 실제 로봇은 다리의 각도를 조절하고 몸의 기울기를 다시 확인해야 한 발을 뗄 수 있어요.",
-  "무조코는 바닥이 얼마나 미끄러운지, 발이 얼마나 세게 바닥을 미는지 등을 바탕으로 다음 순간을 계산합니다. 이 책에서는 계산 결과를 짐작하도록 간단한 예를 들었어요.",
+  "직접 해 보려면 공식 사이트에서 무조코를 설치하고 ‘예제 받기’를 누르세요. 내려받은 slope.xml 파일을 무조코의 simulate 창으로 끌어 놓으세요. 두 상자의 크기와 무게는 같아요. 바닥과 맞닿은 면의 마찰만 다르게 설정했어요. 파란 상자는 출발선 가까이에 남습니다.",
   "몸에서 들어오는 신호에 맞춰 다음 동작을 고르는 규칙을 ‘정책’이라고 불러요. 마이크로덕의 걷기 프로그램은 1초에 50번씩 동작을 고릅니다. 주변을 살피고 몸을 움직이는 이런 인공지능을 ‘피지컬 AI’라고 해요.",
   "이번 연습에서는 두 가지 걸음 중 하나만 고릅니다. 실제 로봇은 한 걸음 안에서도 발목과 무릎을 어떻게 움직일지 여러 번 결정해야 해요.",
   "마이크로덕은 연습 기록을 모은 뒤 걸음을 고르는 방법을 조금씩 고쳐요. 한꺼번에 크게 바꾸지 않도록 돕는 학습 방법의 이름이 PPO예요.",
@@ -500,6 +497,7 @@ function lesson(i, page = 0) {
         : "") +
       "</div>",
   );
+  if ((i === 1 && page === 1) || (i === 5 && page === 0)) program(i);
   $("#prev").onclick = () => (page ? lesson(i, page - 1) : index());
   if (page < 3) $("#forward").onclick = () => lesson(i, page + 1);
   if (page === 2) {
@@ -518,7 +516,11 @@ function lesson(i, page = 0) {
     ui.querySelectorAll(".choices button").forEach(
       (el, j) => (el.onclick = () => choose(min + j * step)),
     );
-    if (i === 3) bandit($("#experiment"), rule);
+    if (i === 3) {
+      $("#picture").hidden = true;
+      ui.classList.add("practice");
+      bandit($("#experiment"), rule);
+    }
   }
   if (page !== 3) return;
   const memo = $("textarea"),
@@ -543,7 +545,7 @@ function lesson(i, page = 0) {
         const next = L.findIndex((_, k) => !done.includes(k));
         target = next < 0 ? i : next;
         update();
-        ui.querySelectorAll(".row").forEach((btn) => (btn.disabled = true));
+        ui.querySelectorAll(".row").forEach((btn) => (btn.hidden = true));
         fb.innerHTML =
           '<div class="lab"><b>✓ 맞아요! ' +
           L[i][2] +
@@ -567,4 +569,16 @@ function lesson(i, page = 0) {
         fb.scrollIntoView({ block: "nearest" });
       }),
   );
+}
+function program(i) {
+  const slope = i === 1;
+  const name = slope ? "MuJoCo · 무조코" : "Microduck Lab · 마이크로덕 랩";
+  const path = slope ? "screens/slope.png" : "screens/lab.png";
+  const alt = slope
+    ? "경사면의 검은 출발선에 남은 파란 상자와 아래로 미끄러진 주황 상자"
+    : "여러 오리가 한 화면에 보이고 왼쪽 위에 각 오리의 연습 기록이 표시된 화면";
+  const block = document.createElement("section");
+  block.className = "program";
+  block.innerHTML = `<div><h2>${name}</h2><p>${slope ? "검은 선에서 두 상자를 함께 놓았어요. 1.1초 뒤, 마찰이 작은 주황 상자만 아래로 쭉 미끄러졌어요. 파란 상자는 어디에 있나요?" : "가운데 오리들의 자세를 비교해 보세요. 왼쪽 위 표에서 ‘falls’는 넘어짐을 뜻해요. 걷는 모습과 함께 살펴보세요."}</p><a href="${slope ? "https://mujoco.org/" : "https://github.com/jonathanhawkins/microduck-lab"}" target="_blank" rel="noopener">${slope ? "무조코 공식 사이트" : "개발자의 설치 안내"} ↗</a>${slope ? ' · <a href="practice/slope.xml" download>예제 받기</a>' : ""}</div><figure><a href="${path}" target="_blank" rel="noopener"><img src="${path}" alt="${alt}"></a><figcaption>${slope ? "무조코 실행 화면" : "개발자가 공개한 화면"} · 누르면 크게 보여요</figcaption></figure>`;
+  ui.querySelector("details,.turns").before(block);
 }

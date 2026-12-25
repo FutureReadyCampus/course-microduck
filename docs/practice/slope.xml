@@ -1,0 +1,17 @@
+<mujoco model="Friction on a slope">
+  <visual><global azimuth="110" elevation="-24"/><headlight ambient=".5 .5 .5"/></visual>
+  <worldbody>
+    <light pos="-1 -1 4" dir=".2 .2 -1"/>
+    <geom type="plane" size="4 4 .1" rgba=".15 .24 .32 1"/>
+    <frame pos="0 0 .72" euler="0 20 0">
+      <geom type="box" size="1.65 .95 .07" rgba=".83 .78 .64 1" friction=".05"/>
+      <geom type="box" size=".015 .95 .002" pos="-1 0 .071" rgba=".18 .28 .38 1" contype="0" conaffinity="0"/>
+      <body name="high friction" pos="-1 .41 .225">
+        <freejoint/><geom type="box" size=".21 .21 .15" rgba=".07 .48 1 1" friction="1"/>
+      </body>
+      <body name="low friction" pos="-1 -.41 .225">
+        <freejoint/><geom type="box" size=".21 .21 .15" rgba="1 .32 .04 1" friction=".08"/>
+      </body>
+    </frame>
+  </worldbody>
+</mujoco>

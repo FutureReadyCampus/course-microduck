@@ -6,7 +6,7 @@ const browser = await chromium.launch({
   args: ["--enable-unsafe-swiftshader"],
 });
 try {
-  const a = await browser.newPage({ viewport: { width: 1100, height: 740 } });
+  const a = await browser.newPage({ viewport: { width: 950, height: 614 } });
   const errors = [];
   a.on("pageerror", (e) => errors.push(e.message));
   a.on("console", (m) => {
@@ -19,14 +19,31 @@ try {
   await shot("home");
   await click("#action");
   await shot("intro");
-  await click("#size");
+  async function fits() {
+    const info = await a.evaluate(async () => {
+      const d = document.querySelector("dialog");
+      await Promise.all(
+        [...d.querySelectorAll("img")].map((img) => img.decode()),
+      );
+      return [
+        d.scrollHeight - d.clientHeight,
+        d.scrollWidth - d.clientWidth,
+        d.innerText.slice(0, 45),
+      ];
+    });
+    assert.ok(info[0] <= 1 && info[1] <= 1, JSON.stringify(info));
+  }
+  assert.equal(await a.locator("#size").count(), 0);
   for (let i = 0; i < 8; i++) {
+    await fits();
     await click("#forward");
     if (!i) assert.match(await a.innerText("article"), /시뮬레이션/);
+    await fits();
     await click("#forward");
     const opts = a.locator(".choices button");
     for (let n = 0; n < (await opts.count()); n++) {
       await opts.nth(n).click();
+      await fits();
       assert.equal(
         await a.innerText("output"),
         chapters[i][10](chapters[i][6] + n),
@@ -36,7 +53,9 @@ try {
       await click("#experiment button:nth-of-type(2)");
       assert.match(await a.innerText("#stats"), /8번/);
     }
+    await fits();
     await click("#forward");
+    await fits();
     if (!i) {
       await a.locator(".row").first().click();
       assert.match(await a.innerText("#feedback"), /다시/);
@@ -45,6 +64,7 @@ try {
     }
     await a.locator(".row").nth(chapters[i][13]).click();
     assert.match(await a.innerText("#feedback"), /도장/);
+    await fits();
     await click("#next");
   }
   console.log("Eight stories, all options, stamps, direct navigation passed");
@@ -82,7 +102,7 @@ try {
     document.querySelector("#action").textContent.includes("이곳"),
   );
   assert.deepEqual(errors, []);
-  console.log("Phone large print, saved note, journal, map passed");
+  console.log("Phone layout, saved note, journal, map passed");
 } finally {
   await browser.close();
 }
