@@ -29,8 +29,9 @@ const icon = (d) =>
   d +
   '"/></svg>';
 $("#map").innerHTML = icon("M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17");
+$("#map").append("지도");
 $("#book").innerHTML =
-  icon("M12 6Q8 2 2 4v15q6-2 10 2 4-4 10-2V4q-6-2-10 2v15") + "탐험 일지";
+  icon("M12 6Q8 2 2 4v15q6-2 10 2 4-4 10-2V4q-6-2-10 2v15") + "돌봄 일지";
 let ac, noise;
 function soundIcon() {
   $("#audio").innerHTML = icon(
@@ -41,6 +42,7 @@ function soundIcon() {
   );
   $("#audio").title = $("#audio").ariaLabel =
     ac?.state === "running" ? "소리 끄기" : "소리 켜기";
+  $("#audio").append($("#audio").title);
 }
 soundIcon();
 function tone(h, d = 0.14, v = 0.05, wait = 0, type = "sine") {
@@ -100,7 +102,10 @@ const pins = L.map(([x, z, name], i) => {
   let el = document.createElement("button");
   el.className = "pin";
   $("#markers").append(el);
-  el.onclick = () => visit(i);
+  el.onclick = () => {
+    visit(i);
+    lesson(i);
+  };
   return { el, obj: beacon(x, z) };
 });
 function update() {
@@ -110,7 +115,7 @@ function update() {
     done.length +
     " / " +
     L.length +
-    "</em><b>◆ MISSION 0" +
+    "</em><b>돌봄 이야기 " +
     (target + 1) +
     "</b><strong>" +
     L[target][3] +
@@ -136,11 +141,26 @@ update();
 function show(html) {
   ui.innerHTML = html;
   if (!dlg.open) dlg.showModal();
+  const heading = ui.querySelector("h1");
+  heading.id = "heading";
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
   dlg.scrollTop = 0;
   joy = [0, 0];
   for (let k in keys) keys[k] = false;
 }
 $("#close").onclick = () => dlg.close();
+function setSize(big) {
+  dlg.classList.toggle("large", big);
+  $("#size").textContent = big ? "원래 크기" : "글자 키우기";
+  localStorage.islandFont = big ? "large" : "normal";
+}
+setSize(localStorage.islandFont === "large");
+$("#size").onclick = () => setSize(!dlg.classList.contains("large"));
+$("#help").onclick = () =>
+  show(
+    "<h1>오리와 산책하기</h1><p>걷지 않아도 모든 이야기를 읽을 수 있어요. 아래 노란 버튼을 누르면 됩니다.</p><h2>컴퓨터에서</h2><p>키보드의 화살표를 누르면 오리가 그쪽으로 걸어요. 손을 떼면 멈춰요. 마우스로 풍경을 누른 채 좌우로 움직이면 주위를 둘러볼 수 있어요.</p><h2>휴대전화에서</h2><p>왼쪽 아래 동그라미를 손가락으로 밀면 걸어요. 풍경을 손가락으로 쓸면 다른 쪽을 바라봐요.</p><h2>길을 잃었다면</h2><p>위쪽의 ‘지도’를 누르고 가고 싶은 곳을 고르세요. 오리가 그곳에 바로 도착해요.</p>",
+  );
 function visit(i) {
   target = i;
   update();
@@ -151,34 +171,46 @@ function visit(i) {
 }
 function index(map = false) {
   show(
-    "<small>DUCK ISLAND / " +
-      (map ? "ISLAND MAP" : "FIELD NOTES") +
+    "<small>오리섬 · " +
+      (map ? "산책" : "함께한 날들") +
       "</small><h1>" +
-      (map ? "섬 지도 · 빠른 이동" : "탐험 일지") +
+      (map ? "가고 싶은 곳을 누르세요" : "돌봄 일지") +
       "</h1>" +
       (map
         ? '<canvas id="big" width="540" height="360" style="width:100%;border-radius:15px"></canvas>'
-        : "<p>해변에서 시작해 실제 로봇까지. 각 장의 실험을 하고 퀴즈를 풀면 배지를 얻어요. 이 브라우저에 저장한 기록은 다시 읽을 수 있어요.</p>") +
+        : "<p>아래에서 원하는 이야기를 누르세요. 읽던 내용을 다시 보거나 메모를 남길 수 있어요. 기록은 지금 쓰는 기기의 이 브라우저에만 남아요.</p>") +
       L.map(
         (l, i) =>
           '<button class="row"><span>' +
           (map ? "이동 ↗" : done.includes(i) ? "✓ 완료" : "읽기 ›") +
-          "</span>0" +
+          "</span>" +
           (i + 1) +
           " · " +
           l[map ? 2 : 3] +
           "</button>",
       ).join("") +
-      "<p>배지 " +
+      "<p>함께 모은 도장 " +
       done.length +
-      " / 8 · " +
-      done.length * 100 +
-      " XP</p>",
+      " / 8</p>",
   );
   ui.querySelectorAll(".row").forEach(
     (b, i) => (b.onclick = () => (map ? visit(i) : lesson(i))),
   );
   if (map) radar($("#big"), true);
+  else {
+    const terms = document.createElement("details");
+    terms.innerHTML =
+      "<summary>낯선 말 다시 보기</summary><p><b>시뮬레이션</b>은 실제와 비슷한 상황을 컴퓨터 안에 만들어 미리 해 보는 거예요.</p><p><b>무조코</b>는 컴퓨터 안에서 로봇이 어떻게 움직일지 계산하는 도구예요.</p><p><b>센서</b>는 로봇 몸의 움직임 같은 정보를 재는 장치예요.</p><p><b>보상</b>은 어떤 행동이 목표에 가까웠는지 알려 주는 점수예요.</p><p><b>강화학습</b>은 여러 번 해 보고 받은 점수를 바탕으로 다음 행동을 고르는 법을 익히는 거예요.</p>";
+    ui.querySelector("p").after(terms);
+    ui.querySelectorAll(".row").forEach((btn, i) => {
+      const memo = localStorage["memo" + i];
+      if (!memo) return;
+      const line = document.createElement("p");
+      line.className = "saved";
+      line.textContent = "내 메모 · " + memo;
+      btn.after(line);
+    });
+  }
 }
 $("#map").onclick = $("#radar").onclick = () => index(true);
 $("#book").onclick = () => index();
@@ -269,7 +301,10 @@ stick.onpointerdown = (e) => {
 stick.onpointermove = (e) => {
   if (stick.hasPointerCapture(e.pointerId)) {
     let b = stick.getBoundingClientRect();
-    joy = [(e.clientX - b.left - 48) / 40, (e.clientY - b.top - 48) / 40];
+    joy = [
+      (e.clientX - b.left - b.width / 2) / 40,
+      (e.clientY - b.top - b.height / 2) / 40,
+    ];
   }
 };
 stick.onlostpointercapture = () => (joy = [0, 0]);
@@ -354,11 +389,21 @@ function frame(ms) {
                 8
             ];
   });
-  if (n !== near || !last || !$("#action").textContent) {
+  if (
+    n !== near ||
+    !$("#action").textContent ||
+    $("#action").dataset.target !== String(target) + "-" + done.length
+  ) {
     near = n;
-    $("#action").style.display = n < 0 ? "none" : "flex";
-    $("#help").style.display = n < 0 ? "" : "none";
-    $("#action").innerHTML = "<kbd>E</kbd> " + (L[n]?.[3] || "") + " 시작";
+    $("#action").dataset.target = String(target) + "-" + done.length;
+    $("#action").textContent =
+      n >= 0
+        ? "이곳 이야기 읽기 ›"
+        : done.length === 8
+          ? "돌봄 일지 보기 ›"
+          : target === 0
+            ? "오리와 첫 만남 ›"
+            : "이어서 읽기 ›";
     if (n >= 0) {
       tone(660);
       tone(880, 0.3, 0.05, 0.13);
@@ -367,12 +412,54 @@ function frame(ms) {
   radar($("#radar canvas"));
   requestAnimationFrame(frame);
 }
-$("#action").onclick = () => lesson(near < 0 ? target : near);
+$("#action").onclick = () =>
+  near < 0 && done.length === 8 ? index() : lesson(near < 0 ? target : near);
 requestAnimationFrame(frame);
 import { chapters } from "./lessons.js";
 import { bandit } from "./learn.js";
-function lesson(i) {
-  let [
+const choices = [
+  ["두 발로 서기", "한 발 들기", "다시 서기"],
+  ["미끄러운 바닥", "덜 미끄러운 바닥", "미끄럼 방지 매트"],
+  ["왼쪽", "가운데", "오른쪽"],
+  ["걸음 수만 세기", "잘 서면 더 주기"],
+  ["처음", "두 번째", "여러 번 연습한 뒤"],
+  ["어제", "오늘"],
+  ["한 마리", "두 마리", "세 마리"],
+  ["화면 속 오리", "집에 온 오리"],
+];
+const deeper = [
+  "이 섬에서 화살표를 누르면 오리가 걷는 모습이 보입니다. 실제 로봇은 다리의 각도를 조절하고 몸의 기울기를 다시 확인해야 한 발을 뗄 수 있어요.",
+  "무조코는 바닥이 얼마나 미끄러운지, 발이 얼마나 세게 바닥을 미는지 등을 바탕으로 다음 순간을 계산합니다. 이 책에서는 계산 결과를 짐작하도록 간단한 예를 들었어요.",
+  "몸에서 들어오는 신호에 맞춰 다음 동작을 고르는 규칙을 ‘정책’이라고 불러요. 마이크로덕의 걷기 프로그램은 1초에 50번씩 동작을 고릅니다. 주변을 살피고 몸을 움직이는 이런 인공지능을 ‘피지컬 AI’라고 해요.",
+  "이번 연습에서는 두 가지 걸음 중 하나만 고릅니다. 실제 로봇은 한 걸음 안에서도 발목과 무릎을 어떻게 움직일지 여러 번 결정해야 해요.",
+  "마이크로덕은 연습 기록을 모은 뒤 걸음을 고르는 방법을 조금씩 고쳐요. 한꺼번에 크게 바꾸지 않도록 돕는 학습 방법의 이름이 PPO예요.",
+  "애플 칩을 쓰는 맥에서 해 보는 선택 실습입니다. Git, uv, Node 20 이상이 필요해요. 터미널에서 첫 묶음을 실행한 뒤 설치 내용을 읽고 q로 나옵니다. 다음 묶음으로 짧게 연습하고 마지막 묶음에서 예시 걸음과 비교합니다. 10만 번의 동작만으로 잘 걷는다는 보장은 없어요.",
+  "RTX 3060이 있는 윈도우 노트북용 실험안입니다. 컴퓨터의 메모리 16GB와 그래픽 카드 전용 메모리는 따로 확인하세요. 먼저 PowerShell에서 첫 묶음으로 그래픽 카드와 우분투의 WSL 버전 2를 확인합니다. 나머지는 Git과 uv가 있는 WSL2 우분투에서 실행합니다. 두 번째 묶음에서 그래픽 카드가 보이고 마지막 결과가 True일 때만 64개 환경으로 시도하세요. 이 장비에서 실행 여부는 확인하지 않았습니다. 첫 반복이 끝나면 Ctrl+C로 중단하세요.",
+  "컴퓨터에서 익힌 동작을 실제 로봇에 옮기는 과정을 ‘심투리얼(Sim2Real)’이라고 합니다. 바닥과 모터의 반응이 달라서 여러 조건에서 확인해야 해요. 맥 실습에서 만든 파일을 실물에 바로 넣지 마세요.",
+];
+function example(i, n) {
+  const tilt =
+    i === 2
+      ? (n - 1) * 20
+      : i === 0 && n === 1
+        ? -24
+        : i === 1
+          ? (2 - n) * 10
+          : i === 7 && n
+            ? 18
+            : 0;
+  return (
+    '<svg aria-hidden="true" viewBox="0 0 300 86" style="width:100%;height:92px"><path d="M18 79 H282" stroke="#438976" stroke-width="4" stroke-linecap="round"/>' +
+    Array.from(
+      { length: i === 6 ? n : 1 },
+      (_, k) =>
+        `<g transform="translate(${i === 6 ? 150 + (k - (n - 1) / 2) * 86 : i === 5 ? 95 + 100 * n : 150} 76) rotate(${tilt})"><path d="M-14 0h10m12 0h10" stroke="#d86613" stroke-width="7" stroke-linecap="round"/><g fill="#fffdf5" stroke="#173749" stroke-width="3"><ellipse cy="-22" rx="19" ry="17"/><rect x="-24" y="-66" rx="19" width="48" height="36"/></g><rect x="-18" y="-59" width="36" height="19" rx="9" fill="#153547"/><path d="M-8 -52v5m16 -5v5" stroke="#88fff6" stroke-width="4" stroke-linecap="round"/><ellipse cy="-38" rx="12" ry="4.5" fill="#f79720"/></g>`,
+    ).join("") +
+    "</svg>"
+  );
+}
+function lesson(i, page = 0) {
+  const [
     intro,
     h1,
     a,
@@ -392,58 +479,92 @@ function lesson(i) {
     note,
     commands = [],
   ] = chapters[i];
-  show(`<small>MISSION 0${i + 1} / ${L[i][2]}</small><h1>${L[i][3]}</h1><b>${intro}</b>
-<h2>${h1}</h2><p>${a}</p><h2>${h2}</h2><p>${b}</p>
-${commands.length ? "<h2>노트북 실습 · 선택</h2><p>아래 명령은 이 웹페이지에서 실행되지 않습니다. 각 단계의 결과를 확인하고 다음으로 넘어가세요.</p>" + commands.map((c, j) => "<small>" + (i === 6 ? (j ? "UBUNTU · WSL2" : "POWERSHELL") : "MAC · TERMINAL") + " / 0" + (j + 1) + "</small><pre>" + c + "</pre>").join("") : ""}
-<a target="_blank" rel="noopener" href="${url}">원문 자료 보기 ↗</a> ${i === 6 ? '<a target="_blank" href="https://learn.microsoft.com/ko-kr/windows/wsl/install">WSL 설치 ↗</a> <a href="https://docs.nvidia.com/cuda/wsl-user-guide/index.html" target="_blank">CUDA 가이드 ↗</a>' : ""}
-<section class="lab"><small>직접 실험 · 개념 모형</small>${task}<input aria-label="${task}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"><output>${calc(val)}</output></section>
-<div id="experiment"></div><h2>탐험 메모</h2><p>${note}</p><textarea aria-label="탐험 메모" placeholder="이 브라우저에 자동 저장됩니다"></textarea>
-<h2>${q}</h2>${opts.map((o) => '<button class="row">' + o + "</button>").join("")}<section id="feedback" aria-live="polite"></section><button id="back">일지 목록</button><button id="go" class="gold">섬으로 돌아가기</button>`);
-  let input = $("input"),
-    memo = $("textarea"),
+  const start =
+    "<small>돌봄 이야기 " + (i + 1) + " · " + (page + 1) + " / 4쪽</small>";
+  const parts = [
+    `<h1>${L[i][3]}</h1><p>${intro}</p><h2>${h1}</h2><p>${a}</p>`,
+    `<h1>${h2}</h1><p>${b}</p><details><summary>조금 더 알아보기</summary><p>${deeper[i]}</p>${commands.length ? "<p>컴퓨터에서 직접 해 보고 싶을 때만 아래 명령을 참고하세요. 이 책은 설치 없이 끝까지 볼 수 있어요.</p>" + commands.map((c, j) => "<small>" + (i === 6 ? (j ? "우분투" : "PowerShell") : "맥 터미널") + " · " + (j + 1) + "</small><pre>" + c + "</pre>").join("") : ""}<a target="_blank" rel="noopener" href="${url}">참고 자료 열기 (영어)</a>${i === 6 ? ' · <a target="_blank" href="https://learn.microsoft.com/ko-kr/windows/wsl/install">WSL 설치</a> · <a target="_blank" href="https://docs.nvidia.com/cuda/wsl-user-guide/index.html">CUDA 안내</a>' : ""}</details>`,
+    `<h1>함께 해 봐요</h1><p>${task}</p><div class="choices">${choices[i].map((c) => "<button>" + c + "</button>").join("")}</div><div id="picture"></div><output aria-live="polite"></output><div id="experiment"></div>`,
+    `<h1>${q}</h1><p>답을 하나 눌러 보세요. 몇 번이든 다시 골라도 돼요.</p>${opts.map((o) => '<button class="row">' + o + "</button>").join("")}<section id="feedback" aria-live="polite"></section><details><summary>돌봄 일지에 적기 (선택)</summary><p>${note}</p><textarea aria-label="돌봄 메모" placeholder="여기에 적어 보세요"></textarea><p>이 기기의 이 브라우저에만 자동으로 저장돼요.</p></details>`,
+  ];
+  show(
+    start +
+      parts[page] +
+      '<div class="turns"><button id="prev">' +
+      (page ? "‹ 앞쪽" : "일지 목록") +
+      "</button>" +
+      (page < 3
+        ? '<button id="forward" class="gold">' +
+          ["다음 쪽", "직접 해 보기", "생각해 보기"][page] +
+          " ›</button>"
+        : "") +
+      "</div>",
+  );
+  $("#prev").onclick = () => (page ? lesson(i, page - 1) : index());
+  if (page < 3) $("#forward").onclick = () => lesson(i, page + 1);
+  if (page === 2) {
+    let rule = document.createElement("input");
+    function choose(n) {
+      const changed = rule.value !== String(n);
+      rule.value = n;
+      ui.querySelectorAll(".choices button").forEach((el, j) =>
+        el.setAttribute("aria-pressed", min + j * step === n),
+      );
+      $("output").textContent = calc(n);
+      $("#picture").innerHTML = example(i, n);
+      if (changed) rule.dispatchEvent(new Event("input"));
+    }
+    choose(val);
+    ui.querySelectorAll(".choices button").forEach(
+      (el, j) => (el.onclick = () => choose(min + j * step)),
+    );
+    if (i === 3) bandit($("#experiment"), rule);
+  }
+  if (page !== 3) return;
+  const memo = $("textarea"),
     fb = $("#feedback");
-  input.oninput = () => {
-    $("output").textContent = calc(+input.value);
-    tone(230 + (input.value / max) * 320, 0.08, 0.014);
-  };
-  if (i === 3) bandit($("#experiment"), input);
   memo.value = localStorage["memo" + i] || "";
   memo.oninput = () => (localStorage["memo" + i] = memo.value);
-  $("#back").onclick = () => index();
-  $("#go").onclick = () => dlg.close();
   ui.querySelectorAll(".row").forEach(
     (el, j) =>
       (el.onclick = () => {
         if (j !== ans) {
-          tone(155, 0.32);
-          fb.innerHTML = "<p>다시 생각해 보세요. " + reason + "</p>";
+          fb.innerHTML =
+            '<div class="lab">이 점을 떠올려 보세요.<p>' +
+            reason +
+            "</p>위에서 다시 골라 보세요.</div>";
           fb.scrollIntoView({ block: "nearest" });
           return;
         }
-        let first = !done.includes(i);
-        if (first) {
+        if (!done.includes(i)) {
           done.push(i);
           localStorage.islandDone = JSON.stringify(done);
         }
-        let next = L.findIndex((_, k) => !done.includes(k));
+        const next = L.findIndex((_, k) => !done.includes(k));
         target = next < 0 ? i : next;
         update();
+        ui.querySelectorAll(".row").forEach((btn) => (btn.disabled = true));
         fb.innerHTML =
-          '<div class="lab"><b>✓ ' +
-          (first ? "+100 XP · " : "") +
+          '<div class="lab"><b>✓ 맞아요! ' +
           L[i][2] +
-          " 배지</b><p>" +
+          " 도장</b><p>" +
           reason +
           "</p>" +
           (next < 0
-            ? "🏆 섬 탐험 완료 · 800 XP<br>이제 두 노트북의 실측 결과를 일지에 남겨 보세요."
-            : "다음 목적지 · " +
-              L[next][2] +
-              '<br><button id="next" class="gold">바로 이동 ↗</button>') +
+            ? '<p>도장 여덟 개를 모두 모았어요. 오리가 집에 오면 오늘 살펴본 내용을 다시 펼쳐 보세요.</p><button id="next">돌봄 일지 보기</button>'
+            : '<button id="next" class="gold">다음 이야기 › ' +
+              L[next][3] +
+              "</button>") +
           "</div>";
-        if (next >= 0) $("#next").onclick = () => visit(next);
+        $("#next").onclick = () => {
+          if (next < 0) index();
+          else {
+            visit(next);
+            lesson(next);
+          }
+        };
         [392, 523, 659, 784].forEach((n, k) => tone(n, 0.5, 0.06, k * 0.1));
-        dlg.scrollTop = dlg.scrollHeight;
+        fb.scrollIntoView({ block: "nearest" });
       }),
   );
 }

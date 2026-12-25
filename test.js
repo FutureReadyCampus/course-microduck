@@ -6,56 +6,83 @@ const browser = await chromium.launch({
   args: ["--enable-unsafe-swiftshader"],
 });
 try {
-  const a = await browser.newPage({ viewport: { width: 1000, height: 680 } });
+  const a = await browser.newPage({ viewport: { width: 1100, height: 740 } });
   const errors = [];
   a.on("pageerror", (e) => errors.push(e.message));
   a.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
   });
+  const click = (s) => a.locator(s).click({ timeout: 10000 });
+  const shot = (name) => a.screenshot({ path: "/tmp/care-" + name + ".png" });
   await a.goto(process.env.URL || "http://127.0.0.1:8145/");
-  await a.waitForSelector("#quest label:not(:empty)");
-  await a.screenshot({ path: "/tmp/island-desktop.png" });
-  await a.keyboard.down("w");
-  await a.waitForSelector("#action", { timeout: 60000 });
-  await a.keyboard.up("w");
-  await a.keyboard.press("e");
-  await a.waitForSelector("article input");
-  console.log("walked into first mission");
-  await a.fill("textarea", "모래 위의 첫걸음");
-  await a.locator(".row").first().click();
-  assert.match(await a.innerText("#feedback"), /다시/);
-  for (let i = 0; i < chapters.length; i++) {
-    await a.locator("input").press("ArrowRight");
+  await a.waitForSelector("#action:not(:empty)");
+  await shot("home");
+  await click("#action");
+  await shot("intro");
+  await click("#size");
+  for (let i = 0; i < 8; i++) {
+    await click("#forward");
+    if (!i) assert.match(await a.innerText("article"), /시뮬레이션/);
+    await click("#forward");
+    const opts = a.locator(".choices button");
+    for (let n = 0; n < (await opts.count()); n++) {
+      await opts.nth(n).click();
+      assert.equal(
+        await a.innerText("output"),
+        chapters[i][10](chapters[i][6] + n),
+      );
+    }
     if (i === 3) {
-      await a.locator("#experiment button").nth(1).click();
-      assert.match(await a.innerText("#stats"), /평균/);
+      await click("#experiment button:nth-of-type(2)");
+      assert.match(await a.innerText("#stats"), /8번/);
+    }
+    await click("#forward");
+    if (!i) {
+      await a.locator(".row").first().click();
+      assert.match(await a.innerText("#feedback"), /다시/);
+      await click("summary");
+      await a.fill("textarea", "천천히 해도 돼");
     }
     await a.locator(".row").nth(chapters[i][13]).click();
-    assert.match(await a.innerText("#feedback"), /100 XP/);
-    if (i < 7)
-      await a.evaluate((i) => {
-        document.querySelector("#back").click();
-        document.querySelectorAll(".row")[i + 1].click();
-      }, i);
+    assert.match(await a.innerText("#feedback"), /도장/);
+    await click("#next");
   }
+  console.log("Eight stories, all options, stamps, direct navigation passed");
+  await a.setViewportSize({ width: 375, height: 812 });
   await a.reload();
-  await a.waitForSelector("#quest label:not(:empty)");
-  assert.match(await a.innerText("#quest"), /8 \/ 8/);
-  await a.evaluate(() => document.querySelector("#quest").click());
-  assert.equal(await a.inputValue("textarea"), "모래 위의 첫걸음");
-  await a.evaluate(() => {
-    document.querySelector("#close").click();
-    document.querySelector("#audio").click();
-    document.querySelector("#map").click();
-    document.querySelectorAll(".row")[1].click();
-  });
-  await a.waitForSelector("#action");
-  await a.setViewportSize({ width: 390, height: 844 });
-  await a.reload();
-  await a.waitForSelector("#quest label:not(:empty)");
-  await a.screenshot({ path: "/tmp/island-phone.png" });
+  await a.waitForSelector("#action:not(:empty)");
+  await shot("phone");
+  await click("#book");
+  assert.match(await a.innerText(".saved"), /천천히 해도 돼/);
+  await a.locator(".row").first().click();
+  await shot("phone-read");
+  for (let i = 0; i < 8; i++) {
+    for (let j = 0; j < 4; j++) {
+      assert.ok(
+        await a.evaluate(() => {
+          const d = document.querySelector("dialog");
+          return d.scrollWidth <= d.clientWidth + 1;
+        }),
+      );
+      if (j !== 3) await click("#forward");
+    }
+    if (!i) assert.equal(await a.inputValue("textarea"), "천천히 해도 돼");
+    await a.locator(".row").nth(chapters[i][13]).click();
+    await click("#next");
+    if (i < 7)
+      await a
+        .locator(".row")
+        .nth(i + 1)
+        .click();
+  }
+  await click("#close");
+  await click("#map");
+  await a.locator(".row").nth(1).click();
+  await a.waitForFunction(() =>
+    document.querySelector("#action").textContent.includes("이곳"),
+  );
   assert.deepEqual(errors, []);
-  console.log("8 lessons, quiz, persistence, fast travel, mobile render OK");
+  console.log("Phone large print, saved note, journal, map passed");
 } finally {
   await browser.close();
 }
