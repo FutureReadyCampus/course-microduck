@@ -1,5 +1,6 @@
 import { steps, units } from "./steps.js";
 import { draw } from "./art.js";
+import { runs } from "./positions.js";
 const $ = (s) => document.querySelector(s),
   dlg = $("dialog");
 let i, v, counts, avg, t, timer;
@@ -71,17 +72,62 @@ function load() {
       3: "무조코 실험 기록 · 수평으로 이동한 거리",
       4: "무조코 실행 화면 · 눌러서 크게 보기 ↗",
       5: "무조코 실험 기록 · 출발 1.1초 뒤",
-      16: "Microduck Lab 개발자 제공 · 눌러서 크게 보기 ↗",
+      16: "마이크로덕 랩 개발자 제공 · 눌러서 크게 보기 ↗",
     }[i] ||
     (i >= 9 && i <= 11
       ? "막대 길이 = 받은 점수"
       : i >= 12 && i <= 14
         ? "막대 길이 = 선택한 횟수"
-        : "마이크로덕 · 이해를 돕기 위한 그림");
+        : "그림을 누르면 크게 볼 수 있어요");
   paint(false);
   window.scrollTo(0, 0);
 }
 function picture() {
+  const reading = [
+    v ? "두 발 연결 완료" : "노란 발 두 개 · 연결 전",
+    v ? "한 발로 서기" : "두 발로 서기",
+    v ? "기울어진 자세" : "곧게 선 자세",
+    "경사면 · " + (t / 10).toFixed(1) + "초",
+    "무조코 실행 화면",
+    v ? "두 상자 모두 같은 밑면" : "서로 다른 밑면",
+    ["왼쪽으로 기울기", "가운데 서기", "오른쪽으로 기울기"][v],
+    v ? "무릎 · 움직임" : "몸 · 감지 신호",
+    v ? "자세를 고친 뒤" : "기울어진 상태",
+    "걸음 수 비교",
+    v ? "멈추면 2점 추가" : "걸음 수만 계산",
+    v ? "멈추기도 칭찬" : "거리만 칭찬",
+    ...Array(3).fill("연습 횟수 · " + (counts[0] + counts[1]) + "번"),
+    v ? "오늘의 걸음" : "어제의 걸음",
+    "마이크로덕 랩",
+    v ? "오늘의 기록" : "어제의 기록",
+    v + 1 + "마리 연습",
+    v ? "여덟 마리" : "네 마리",
+    v ? "그래픽 카드 메모리" : "컴퓨터 메모리",
+    v ? "미끄러운 마루" : "비슷한 바닥",
+    v ? "설명서 확인" : "도착 전 준비",
+    v ? "몸의 기울기" : "발의 위치",
+  ];
+  $(".plate-no").textContent = "그림 " + String(i + 1).padStart(2, "0");
+  $(".plate-state").textContent = reading[i];
+
+  const f = $("#figure");
+  const screenshot = i === 4 || i === 16;
+  if (!screenshot) {
+    f.setAttribute("role", "button");
+    f.tabIndex = 0;
+    f.setAttribute("aria-label", steps[i][0] + " · 그림 크게 보기");
+  } else {
+    for (const a of ["tabindex", "aria-label", "role"]) f.removeAttribute(a);
+  }
+  if (i === 3 || i === 5) {
+    let [a, b] = runs[i === 5 ? v : 0][i === 3 ? t : 11];
+    $(".plate-state").textContent =
+      "파랑 " +
+      (a * 100).toFixed(1) +
+      "㎝ · 주황 " +
+      (b * 100).toFixed(1) +
+      "㎝";
+  }
   if (i === 4 || i === 16) {
     const src = "screens/" + (i === 4 ? "slope" : "lab") + ".png";
     $("#figure").innerHTML =
@@ -89,7 +135,25 @@ function picture() {
   } else $("#figure").innerHTML = draw(i, v, counts, t);
 }
 function paint(changed) {
+  const prev = $(".attach")?.getAttribute("transform");
   picture();
+  if (changed && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (i === 0 && prev) {
+      document.querySelectorAll(".attach").forEach((el) => {
+        const before = prev.includes("-60") ? -60 : 0;
+        el.animate(
+          [
+            { transform: "translateY(" + before + "px)" },
+            { transform: "translateY(" + (v ? 0 : -60) + "px)" },
+          ],
+          { duration: 530, easing: "cubic-bezier(.2,.65,.22,1)" },
+        );
+      });
+    } else if (i !== 3)
+      $("#figure").animate([{ opacity: 0.62 }, { opacity: 1 }], {
+        duration: 240,
+      });
+  }
   let msg = steps[i][4][v],
     ok = changed;
   if ([0, 1, 2, 3, 5, 7, 8, 10].includes(i) && !v) ok = false;
@@ -136,6 +200,11 @@ function choose(n) {
   clearInterval(timer);
   if (i === 3) {
     t = 0;
+    if (v && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      t = 11;
+      paint(true);
+      return;
+    }
     if (v) {
       $("#result").textContent =
         "두 상자의 위치를 계산한 기록을 재생하고 있어요.";
@@ -245,3 +314,22 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") setStep(i + 1);
 });
 load();
+
+function enlarge() {
+  if (i === 4 || i === 16) return;
+  const svg = $("#figure svg")
+    .outerHTML.replaceAll('id="', 'id="large-')
+    .replaceAll("url(#", "url(#large-");
+  show(
+    '<div class="magnified">' + $(".plate-state").textContent + svg + "</div>",
+  );
+  const box = $(".magnified");
+  box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+}
+$("#figure").onclick = enlarge;
+$("#figure").onkeydown = (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target === $("#figure")) {
+    e.preventDefault();
+    enlarge();
+  }
+};

@@ -11,6 +11,11 @@ try {
   await a.goto(process.env.URL || "http://127.0.0.1:8145/");
   await a.waitForSelector("#controls button", { timeout: 6000 });
   await a.screenshot({ path: "/tmp/manual.png" });
+  await a.click("#figure");
+  await a.waitForSelector(".magnified svg");
+  await a.keyboard.press("Escape");
+  await a.locator("#controls button").last().click();
+  assert.match(await a.innerText(".plate-state"), /연결 완료/);
   for (const mobile of [false, true]) {
     if (mobile) await a.setViewportSize({ width: 375, height: 812 });
     for (let n = 1; n <= 24; n++) {
@@ -24,6 +29,13 @@ try {
         let overflow = 0;
         for (let el of [...document.querySelectorAll("#controls button")]) {
           el.click();
+          const label = $(".plate-state");
+          if (
+            !/[가-힣]/.test(label.textContent) ||
+            label.getBoundingClientRect().left <
+              $(".plate-no").getBoundingClientRect().right
+          )
+            throw new Error("그림 상태 표시를 확인하세요");
           await Promise.all([...document.images].map((img) => img.decode()));
           overflow = Math.max(
             overflow,

@@ -419,3 +419,255 @@ pre {
     font-size: 16px;
   }
 }
+:root {
+  --ink: #102941;
+  --blue: #075eba;
+  --gold: #ffc64d;
+  --line: #c3d3e2;
+}
+body {
+  background: linear-gradient(150deg, #f9fbff, #e5eef5);
+  min-height: 100svh;
+}
+header {
+  background: linear-gradient(115deg, #0c223e, #123759 75%, #114260);
+}
+.logo span {
+  color: #d2eafa;
+}
+.bar button,
+.bar a {
+  border-radius: 8px;
+  background: #ffffff0d;
+  border: 1px solid #ffffff30;
+  padding: 6px 11px;
+}
+.spread {
+  border-color: #beccdb;
+  box-shadow: 0 12px 40px #153e6412;
+}
+#sheet {
+  background:
+    radial-gradient(
+      ellipse at 46% 48%,
+      #fff 0%,
+      #eef8ff90 47%,
+      transparent 83%
+    ),
+    radial-gradient(#9dbbd68c 1px, transparent 1.1px),
+    linear-gradient(163deg, #eef6ff, #cee4f7);
+  background-size:
+    auto,
+    16px 16px,
+    auto;
+}
+#caption {
+  font-size: 15px;
+  color: #2e4762;
+}
+#unit {
+  letter-spacing: 0;
+}
+#result {
+  border-left: 4px solid #75a9db;
+  border-radius: 4px 10px 10px 4px;
+}
+#result.ok {
+  border-color: #158470;
+}
+#controls button[aria-pressed="true"],
+nav button[aria-current] {
+  box-shadow: inset 0 -3px 0 #103f8160;
+  background: linear-gradient(#176fc6, #0755ae);
+}
+#next {
+  background: linear-gradient(#ffd66c, #ffc138);
+  box-shadow: inset 0 -3px #e8a320;
+}
+#figure {
+  position: relative;
+}
+#sheet .plate-no,
+#sheet .plate-state {
+  position: absolute;
+  top: 13px;
+  z-index: 1;
+  max-width: 68%;
+  font-weight: 750;
+  font-size: 16px;
+  line-height: 1.4;
+  padding: 6px 11px;
+  pointer-events: none;
+}
+.plate-no {
+  left: 14px;
+  background: #123454;
+  color: white;
+  border-radius: 9px;
+}
+.plate-state {
+  right: 14px;
+  background: #fffffff5;
+  border: 1px solid #b4cbe0;
+  color: #123454;
+  border-radius: 9px;
+}
+#sheet:has(.plate-state) {
+  padding-top: 42px;
+}
+#figure > svg {
+  max-height: clamp(325px, calc(100svh - 340px), 560px);
+}
+#sheet:has(.plate-state) #figure > svg {
+  max-height: clamp(312px, calc(100svh - 272px), 585px);
+}
+#sheet:has(.plate-state) #figure img {
+  max-height: 42svh;
+}
+#sheet:has(.plate-state) #figure a {
+  padding: 10px;
+}
+.iso-solid {
+  --top: #fff;
+  --a: #f3f8fd;
+  --b: #e3eef7;
+  --c: #c4d8e9;
+  --d: #99b1ca;
+}
+.iso-solid.steel {
+  --top: #d8ecfb;
+  --a: #acbfd3;
+  --b: #8da6bf;
+  --c: #65849f;
+  --d: #415b79;
+}
+.iso-solid.navy {
+  --top: #46617b;
+  --a: #354e69;
+  --b: #25405b;
+  --c: #1b314c;
+  --d: #102136;
+}
+.iso-solid.gold {
+  --top: #ffdb61;
+  --a: #ffc138;
+  --b: #ffa417;
+  --c: #f98811;
+  --d: #cd590d;
+}
+.iso-fill {
+  fill: var(--b);
+}
+.iso-top {
+  fill: var(--top);
+}
+.iso-shade[data-shade="0"] {
+  fill: var(--a);
+}
+.iso-shade[data-shade="1"] {
+  fill: var(--b);
+}
+.iso-shade[data-shade="2"] {
+  fill: var(--c);
+}
+.iso-shade[data-shade="3"] {
+  fill: var(--d);
+}
+.iso-line {
+  fill: none;
+  stroke: #233d56;
+  stroke-width: 1.35;
+  stroke-linejoin: round;
+}
+.iso-crease,
+.seam {
+  stroke-width: 0.9;
+  opacity: 0.66;
+}
+.iso-bevel {
+  stroke: #fff;
+  stroke-width: 0.85;
+  opacity: 0.72;
+}
+@media (max-width: 800px) {
+  #sheet .plate-no,
+  #sheet .plate-state {
+    font-size: 14px;
+    top: 6px;
+    padding: 4px 8px;
+  }
+  #sheet:has(.plate-state) {
+    padding-top: 32px;
+  }
+  #caption {
+    font-size: 13px;
+  }
+  .bar button,
+  .bar a {
+    padding: 5px;
+    border: 0;
+  }
+  #sheet:has(.plate-state) #figure > svg {
+    height: clamp(205px, 29svh, 308px);
+  }
+}
+.iso-solid.cobalt {
+  --top: #66b8ff;
+  --a: #358af4;
+  --b: #1a76ed;
+  --c: #105fcc;
+  --d: #0b4596;
+}
+.iso-solid.orange {
+  --top: #ffb66a;
+  --a: #ff9641;
+  --b: #ff7d21;
+  --c: #f56110;
+  --d: #ba3b06;
+}
+#sheet .plate-state {
+  font-variant-numeric: tabular-nums;
+}
+#figure > svg {
+  cursor: zoom-in;
+}
+dialog:has(.magnified) {
+  width: min(96vw, 1120px);
+  background: #eef7ff;
+}
+.magnified svg {
+  display: block;
+  max-height: 70svh;
+  width: 100%;
+}
+.magnified {
+  text-align: center;
+  font-weight: 700;
+}
+#figure[role="button"]:focus-visible {
+  outline: 3px solid var(--blue);
+}
+@media (max-width: 800px) {
+  #figure svg text {
+    font-size: 25px;
+  }
+  #figure svg text[font-size="38"] {
+    font-size: 38px;
+  }
+  #sheet:has(.plate-state) #figure > svg {
+    height: auto;
+    max-height: 310px;
+  }
+}
+@media (max-width: 800px) {
+  dialog:has(.magnified) article {
+    padding: 10px 0;
+  }
+  .magnified {
+    overflow: auto;
+  }
+  .magnified svg {
+    width: max(100%, 540px);
+    max-height: none;
+  }
+}
