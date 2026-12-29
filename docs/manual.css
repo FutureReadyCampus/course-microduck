@@ -671,3 +671,143 @@ dialog:has(.magnified) {
     max-height: none;
   }
 }
+
+/* Controls kept inside the first chapter's illustration. */
+#sheet.body-lab {
+  padding-bottom: 83px;
+}
+#sheet.body-lab #figure > svg {
+  max-height: clamp(260px, calc(100svh - 315px), 540px);
+}
+.body-lab .playback {
+  position: absolute;
+  bottom: 34px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 5px;
+  border: 1px solid #bed2e4;
+  border-radius: 14px;
+  background: #ffffffec;
+}
+.playback button {
+  font-size: 15px;
+  min-height: 36px;
+  padding: 5px 10px;
+  color: #124c78;
+}
+.playback .play,
+.playback .slow[aria-pressed="true"] {
+  color: white;
+  background: #105ab0;
+  border-color: #105ab0;
+}
+.playback .play {
+  min-width: 84px;
+}
+.playback input {
+  flex: 1;
+  min-width: 36px;
+  accent-color: #1269c6;
+  cursor: pointer;
+}
+.body-lab #caption {
+  font-size: 14px;
+  bottom: 6px;
+}
+.body-lab + #instructions #result {
+  min-height: 5.6em;
+}
+@media (max-width: 800px) {
+  #sheet.body-lab {
+    padding-bottom: 80px;
+  }
+  #sheet.body-lab #figure > svg {
+    max-height: 235px;
+  }
+  .body-lab #caption {
+    font-size: 13px;
+  }
+  .body-lab .playback {
+    left: 5px;
+    right: 5px;
+    gap: 3px;
+  }
+  .playback button {
+    font-size: 14px;
+    padding: 4px 7px;
+  }
+  .playback .play {
+    min-width: 68px;
+  }
+  .body-lab + #instructions #controls button {
+    padding: 7px;
+  }
+}
+@media (max-width: 365px) {
+  .body-lab #caption {
+    font-size: 12px;
+  }
+  .playback button {
+    padding: 4px;
+  }
+}
+
+#sheet.body-lab [data-key^="foot"],
+#sheet.body-lab [data-key^="joint"],
+#sheet.body-lab [data-key="neck"],
+#sheet.body-lab [data-key^="pad"] {
+  cursor: pointer;
+}
+@media (max-width: 800px) {
+  .body-lab + #instructions #result {
+    min-height: 0;
+  }
+  #sheet.body-lab #figure > svg {
+    max-height: 225px;
+  }
+  .body-lab + #instructions {
+    padding-top: 8px;
+  }
+}
+.trials {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 87px;
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  pointer-events: none;
+}
+.trials div {
+  font-size: clamp(13px, 1.6vw, 16px);
+  text-align: center;
+  border-radius: 8px;
+  padding: 3px 5px;
+  background: #d5e6f3;
+  color: #18395c;
+  font-weight: 700;
+  flex: 1;
+  max-width: 125px;
+}
+.trials [data-seen="stood"] {
+  background: #07685b;
+  color: white;
+}
+.trials [data-seen="fell"] {
+  background: #a3410d;
+  color: white;
+}
+@media (max-width: 800px) {
+  .trials {
+    bottom: 84px;
+    left: 6px;
+    right: 6px;
+  }
+  .trials div {
+    padding: 2px 1px;
+  }
+}

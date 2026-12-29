@@ -11,11 +11,56 @@ try {
   await a.goto(process.env.URL || "http://127.0.0.1:8145/");
   await a.waitForSelector("#controls button", { timeout: 6000 });
   await a.screenshot({ path: "/tmp/manual.png" });
-  await a.click("#figure");
+  await a.locator("#figure").press("Enter");
   await a.waitForSelector(".magnified svg");
   await a.keyboard.press("Escape");
   await a.locator("#controls button").last().click();
-  assert.match(await a.innerText(".plate-state"), /연결 완료/);
+  await a.waitForFunction(
+    () => document.querySelector(".playback input").value > 100,
+  );
+  await a.click(".play");
+  const paused = await a.inputValue(".playback input");
+  await a.waitForTimeout(200);
+  assert.equal(await a.inputValue(".playback input"), paused);
+  await a.click(".slow");
+  assert.equal(await a.getAttribute(".slow", "aria-pressed"), "true");
+  await a.click(".restart");
+  await a.waitForFunction(
+    () => document.querySelector(".playback input").value > 10,
+  );
+  await a.locator('#figure [data-key="neck"]').click({ position: { x: 70, y: 38 } });
+  assert.equal(
+    await a.locator("#controls button").first().getAttribute("aria-pressed"),
+    "true",
+  );
+  await a.evaluate(() => (location.hash = "step-2"));
+  await a.getByText("오른쪽 발", { exact: true }).click();
+  const scrub = async (v) =>
+    a.evaluate((t) => {
+      let el = document.querySelector(".playback input");
+      el.value = t;
+      el.dispatchEvent(new Event("input"));
+    }, v);
+  await scrub(300);
+  assert.equal(await a.innerText(".plate-state"), "몸 먼저 옮기기");
+  await scrub(520);
+  assert.equal(await a.innerText(".plate-state"), "한 발로 서기");
+  await a.evaluate(() => (location.hash = "step-3"));
+  for (let angle of [30, 40]) {
+    await a
+      .locator("#controls button")
+      .filter({ hasText: angle + "도" })
+      .click();
+    await a.waitForFunction(
+      () => document.querySelector(".playback input").value === "1000",
+    );
+  }
+  assert.match(await a.innerText(".trials"), /30도 복귀[\s\S]+40도 넘어짐/);
+  await a.emulateMedia({ reducedMotion: "reduce" });
+  await a.evaluate(() => (location.hash = "step-1"));
+  await a.waitForSelector("#figure [data-key=neck]");
+  assert.equal(await a.innerText(".play"), "재생");
+  await a.emulateMedia({ reducedMotion: "no-preference" });
   for (const mobile of [false, true]) {
     if (mobile) await a.setViewportSize({ width: 375, height: 812 });
     for (let n = 1; n <= 24; n++) {

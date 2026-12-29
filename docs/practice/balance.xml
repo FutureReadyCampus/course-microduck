@@ -1,0 +1,17 @@
+<mujoco model="Rigid duck teaching model">
+  <option timestep="0.002" integrator="implicitfast"/>
+  <worldbody>
+    <geom type="plane" size="1 1 .02" rgba=".35 .45 .55 1"/>
+    <body name="duck">
+      <joint type="slide" axis="1 0 0"/>
+      <joint type="slide" axis="0 0 1"/>
+      <joint type="hinge" axis="0 1 0"/>
+      <geom type="box" pos="-.046 0 .010" size=".034 .045 .01" mass=".06" rgba="1 .65 0 1"/>
+      <geom type="box" pos=".046 0 .010" size=".034 .045 .01" mass=".06" rgba="1 .65 0 1"/>
+      <geom type="box" pos="-.046 0 .065" size=".016 .018 .045" mass=".08"/>
+      <geom type="box" pos=".046 0 .065" size=".016 .018 .045" mass=".08"/>
+      <geom type="box" pos="0 0 .148" size=".068 .04 .038" mass=".30"/>
+      <geom type="box" pos="0 0 .23" size=".088 .045 .044" mass=".22"/>
+    </body>
+  </worldbody>
+</mujoco>

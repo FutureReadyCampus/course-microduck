@@ -11,7 +11,7 @@ function arrow(d) {
 function pill(x, y, s, w = 132) {
   return `<rect x="${x - w / 2}" y="${y - 24}" width="${w}" height="36" rx="10" fill="white" stroke="#adc9e2"/>${text(x, y, s, 22)}`;
 }
-const frame = (
+export const frame = (
   n,
   content,
 ) => `<svg viewBox="0 0 570 460" role="img" aria-label="단계 ${n} 실습 그림"><defs><linearGradient id="visor" x1="0" y1="0" x2=".45" y2="1"><stop stop-color="#183d5b"/><stop offset="1" stop-color="#051628"/></linearGradient><filter id="shadow" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="8"/></filter><marker id="arrow" orient="auto" refX="4" refY="3" markerWidth="6" markerHeight="6"><path d="M0 0L5 3 0 6Z" fill="${blue}"/></marker></defs>

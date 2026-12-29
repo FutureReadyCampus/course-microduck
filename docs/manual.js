@@ -1,3 +1,5 @@
+import { bodyLesson } from "./body.js";
+let stopBody;
 import { steps, units } from "./steps.js";
 import { draw } from "./art.js";
 import { runs } from "./positions.js";
@@ -13,6 +15,8 @@ function setStep(n) {
   if (n === i) load();
 }
 function load() {
+  stopBody?.();
+  stopBody = null;
   clearInterval(timer);
   i = Math.max(
     0,
@@ -79,7 +83,12 @@ function load() {
       : i >= 12 && i <= 14
         ? "막대 길이 = 선택한 횟수"
         : "그림을 누르면 크게 볼 수 있어요");
-  paint(false);
+  if (i < 3) {
+    stopBody = bodyLesson(i, steps[i], () => {
+      passed.add(i);
+      localStorage.setItem("guide.done", JSON.stringify([...passed]));
+    });
+  } else paint(false);
   window.scrollTo(0, 0);
 }
 function picture() {
@@ -135,21 +144,9 @@ function picture() {
   } else $("#figure").innerHTML = draw(i, v, counts, t);
 }
 function paint(changed) {
-  const prev = $(".attach")?.getAttribute("transform");
   picture();
   if (changed && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    if (i === 0 && prev) {
-      document.querySelectorAll(".attach").forEach((el) => {
-        const before = prev.includes("-60") ? -60 : 0;
-        el.animate(
-          [
-            { transform: "translateY(" + before + "px)" },
-            { transform: "translateY(" + (v ? 0 : -60) + "px)" },
-          ],
-          { duration: 530, easing: "cubic-bezier(.2,.65,.22,1)" },
-        );
-      });
-    } else if (i !== 3)
+    if (i !== 3)
       $("#figure").animate([{ opacity: 0.62 }, { opacity: 1 }], {
         duration: 240,
       });
@@ -269,7 +266,11 @@ const bot = "https://github.com/pollen-robotics/microduck",
 $("#more").onclick = () => {
   const j = Math.floor(i / 3);
   const extra = [
-    "다음에 관찰할 것 · 몸이 기우는 것과 발이 바닥에서 떨어지는 것 중 어느 쪽이 먼저인지 살펴보세요.",
+    [
+      "해 보기 · 손목을 천천히 굽혔다 펴 보세요. 오리의 목과 무릎에도 이렇게 움직임을 잇는 부분이 있어요.",
+      "해 보기 · 한 발을 드는 순간에 멈추고 아래 막대를 왼쪽으로 조금씩 옮겨 보세요. 어느 쪽 발에 먼저 몸을 실었나요?",
+      "해 보기 · 30도와 40도에서 놓기 직전에 멈춰 보세요. 두 경우에 파란 선의 끝이 발의 어느 쪽에 있나요?",
+    ][i],
     "예측과 결과 · 마찰이 작을수록 더 멀리 밀릴까요? 두 상자의 출발 위치와 1.1초 뒤 위치를 각각 적어 보세요.",
     "관찰 순서 · 기운 방향, 움직인 관절, 움직인 뒤 기운 방향을 차례대로 적어 보세요.",
     "다른 기준 · 끝까지 서 있으면 1점만 더 준다고 해 보세요. 두 걸음에 1점을 더하면 3점이어서 넘어진 오리와 동점이 됩니다.",
@@ -287,6 +288,9 @@ $("#more").onclick = () => {
       "</p><p>" +
       extra +
       "</p>" +
+      (i === 2
+        ? '<p><a href="practice/balance.xml" download>무조코 모형 파일 받기 ↓</a></p>'
+        : "") +
       (j === 1
         ? '<p><a href="practice/slope.xml" download>경사면 실험 파일 받기 ↓</a></p>'
         : "") +
@@ -309,7 +313,7 @@ $("#next").onclick = () => (i === 23 ? contents() : setStep(i + 1));
 $("#all").onclick = contents;
 window.onhashchange = load;
 window.addEventListener("keydown", (e) => {
-  if (dlg.open) return;
+  if (dlg.open || e.target.matches("input")) return;
   if (e.key === "ArrowLeft") setStep(i - 1);
   if (e.key === "ArrowRight") setStep(i + 1);
 });

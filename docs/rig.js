@@ -81,7 +81,7 @@ const shin =
   ) +
   face(22, 0, 64, true, bearing(18)) +
   block("navy", 0, 0, 84, 32, 34, 12, 6);
-const head =
+const torso =
   block("navy", 0, 0, 96, 136, 70, 11, 17) +
   block("paper", 0, 0, 107, 149, 81, 55, 18, 3) +
   face(
@@ -105,7 +105,8 @@ const head =
   ) +
   block("steel", 0, 0, 162, 113, 66, 6, 13) +
   block("navy", 0, 0, 168, 73, 52, 7, 12) +
-  block("gold", 0, 0, 175, 74, 53, 6, 12) +
+  block("gold", 0, 0, 175, 74, 53, 6, 12);
+const skull =
   block("steel", 0, 0, 181, 177, 96, 8, 27) +
   block("paper", 0, 0, 189, 190, 103, 83, 28, 5) +
   face(95, 0, 230, true, bearing(22) + stud(0, 31) + stud(0, -31)) +
@@ -136,6 +137,8 @@ const head =
   block("navy", 48, -13, 272, 23, 23, 6, 6) +
   block("steel", 48, -13, 278, 8, 8, 16, 2) +
   block("gold", 48, -13, 294, 14, 14, 10, 4);
+const head = torso + skull;
+export const bodyParts = { bench, sole, skull, torso };
 export function duck(
   x,
   y,
