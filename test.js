@@ -14,7 +14,9 @@ try {
   });
   const click = (s) => a.locator(s).click({ timeout: 10000 });
   const shot = (name) => a.screenshot({ path: "/tmp/care-" + name + ".png" });
-  await a.goto(process.env.URL || "http://127.0.0.1:8145/");
+  await a.goto(
+    new URL("island.html", process.env.URL || "http://127.0.0.1:8145/").href,
+  );
   await a.waitForSelector("#action:not(:empty)");
   await shot("home");
   await click("#action");

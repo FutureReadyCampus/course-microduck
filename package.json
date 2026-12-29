@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node test.js",
+    "test": "node manual-test.js && node test.js",
     "build": "esbuild main.js --bundle --minify --outfile=docs/game.js"
   },
   "repository": {

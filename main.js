@@ -582,3 +582,7 @@ function program(i) {
   block.innerHTML = `<div><h2>${name}</h2><p>${slope ? "검은 선에서 두 상자를 함께 놓았어요. 1.1초 뒤, 마찰이 작은 주황 상자만 아래로 쭉 미끄러졌어요. 파란 상자는 어디에 있나요?" : "가운데 오리들의 자세를 비교해 보세요. 왼쪽 위 표에서 ‘falls’는 넘어짐을 뜻해요. 걷는 모습과 함께 살펴보세요."}</p><a href="${slope ? "https://mujoco.org/" : "https://github.com/jonathanhawkins/microduck-lab"}" target="_blank" rel="noopener">${slope ? "무조코 공식 사이트" : "개발자의 설치 안내"} ↗</a>${slope ? ' · <a href="practice/slope.xml" download>예제 받기</a>' : ""}</div><figure><a href="${path}" target="_blank" rel="noopener"><img src="${path}" alt="${alt}"></a><figcaption>${slope ? "무조코 실행 화면" : "개발자가 공개한 화면"} · 누르면 크게 보여요</figcaption></figure>`;
   ui.querySelector("details,.turns").before(block);
 }
+if (/^#lab-[56]$/.test(location.hash)) {
+  lesson(Number(location.hash.slice(-1)), 1);
+  ui.querySelector("details").open = true;
+}
