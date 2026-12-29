@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "test": "node manual-test.js && node test.js",
-    "build": "esbuild main.js --bundle --minify --outfile=docs/game.js"
+    "build": "esbuild main.js --bundle --minify --outfile=docs/game.js && esbuild body-view.js --bundle --format=esm --minify --outfile=docs/body-view.js"
   },
   "repository": {
     "type": "git",

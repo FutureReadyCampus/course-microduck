@@ -111,6 +111,7 @@ function pose(ref, page, choice, p) {
     const [x, z, deg] = samples[lo].map(
       (a, j) => a + (samples[lo + 1][j] - a) * (point - lo),
     );
+    ref.motion = { choice, x, z, deg };
     set(ref.rigid, "transform", translate(x, -z) + " rotate(" + deg + ")");
     const a = (deg * tau) / 360;
     weight(ref, x + 133.25 * Math.sin(a), -z - 133.25 * Math.cos(a));
@@ -144,6 +145,15 @@ function pose(ref, page, choice, p) {
   limb(ref, 1, x, y, choice === 1 ? lift : 0, toe);
   set(ref.body, "transform", translate(x, y));
   const angle = page === 0 && choice === 0 ? -nod * 16 : 0;
+  ref.motion = {
+    choice,
+    x,
+    y,
+    lift,
+    toe,
+    nod,
+    blink: windowed(p, 0.67, 0.69, 0.7, 0.73),
+  };
   set(ref.neck, "transform", "rotate(" + angle + " 0 -174)");
   if (page === 0) {
     let [u, w] = [[-20 + angle, -232 + y], knee, [-63, -5]][choice];
@@ -208,11 +218,6 @@ export function bodyLesson(page, steps, onDone) {
   if (page === 2) {
     results.className = "trials";
     for (let k = 0; k < 4; k++) {
-      if (page === 0 && (key === "name" || key === "focus")) {
-        e.stopImmediatePropagation();
-        start(choice);
-        return;
-      }
       const item = document.createElement("div");
       item.textContent = (k + 1) * 10 + "도";
       results.append(item);
@@ -231,6 +236,8 @@ export function bodyLesson(page, steps, onDone) {
     "흰 점은 무게 중심이에요 · 초록빛은 닿은 발이에요",
     "무조코 실험 기록 · 실제 로봇의 한계 각도와 달라요",
   ][page];
+  let viewer,
+    disposed = false;
   let choice = page === 2 ? 2 : 0,
     p = 0,
     playing = !motion.matches,
@@ -254,6 +261,7 @@ export function bodyLesson(page, steps, onDone) {
           26 - 23 * windowed(p, 0.67, 0.69, 0.7, 0.73),
         );
     const phase = pose(ref, page, choice, p);
+    viewer?.pose(ref.motion);
     state.textContent = phase;
     seek.value = Math.round(1000 * clamp(p));
     seek.setAttribute("aria-valuetext", phase);
@@ -262,7 +270,12 @@ export function bodyLesson(page, steps, onDone) {
     const before = page === 2 && p < 0.89;
     const tip = before
       ? "흰 점은 무게 중심이에요. 파란 선이 발 바깥에 있으면 어느 쪽으로 기울까요?"
-      : steps[4][choice];
+      : viewer && page === 1
+        ? [
+            "주황 발목 쪽으로 몸을 옮긴 뒤 파란 발목 쪽 발을 들어요.",
+            "파란 발목 쪽으로 몸을 옮긴 뒤 주황 발목 쪽 발을 들어요.",
+          ][choice]
+        : steps[4][choice];
     result.innerHTML =
       "<b>" +
       (before ? "예상하기" : page === 2 ? labels[choice] + " 결과" : "보세요") +
@@ -385,7 +398,50 @@ export function bodyLesson(page, steps, onDone) {
   show();
   explain();
   schedule();
+  import("./body-view.js")
+    .then(({ mountViewer }) => {
+      if (disposed) return;
+      viewer = mountViewer(figure, page, {
+        start,
+        toggle,
+        preview(n) {
+          pause();
+          choice = n;
+          p = 0;
+          status();
+          show();
+          explain();
+        },
+      });
+      if (!viewer) return;
+      figure.setAttribute("role", "group");
+      figure.setAttribute(
+        "aria-label",
+        "오리 모형. 방향키로 회전, 더하기와 빼기로 크기 조절, Home 키로 원위치",
+      );
+      $("#caption").textContent =
+        "빈 곳을 끌어 회전 · 휠이나 두 손가락으로 확대·축소";
+      $("#task").textContent = [
+        "머리, 무릎, 발을 눌러 보세요. 몸통을 누르면 멈추거나 다시 움직여요.",
+        "한쪽 발을 눌러 보세요. 흰 점이 어느 발 쪽으로 움직이나요?",
+        "오리를 잡고 좌우로 끌어 각도를 고른 뒤 놓아 보세요.",
+      ][page];
+      if (page === 2)
+        $("#why").textContent =
+          "컴퓨터 안에 모형을 만들고 움직임을 미리 시험하는 걸 시뮬레이션이라고 해요. 여기선 무조코로 계산해 둔 네 가지 기록을 봐요.";
+      if (page === 1)
+        buttons.forEach(
+          (b, j) => (b.textContent = j ? "주황 발목" : "파란 발목"),
+        );
+      show();
+      explain();
+    })
+    .catch((error) =>
+      console.warn("3D 모형을 열 수 없어 그림으로 표시합니다.", error),
+    );
   return () => {
+    disposed = true;
+    viewer?.dispose();
     figure.removeEventListener("click", pick, true);
     playing = false;
     cancelAnimationFrame(raf);

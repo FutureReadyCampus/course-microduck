@@ -320,6 +320,7 @@ window.addEventListener("keydown", (e) => {
 load();
 
 function enlarge() {
+  if ($("#figure").classList.contains("in-3d")) return;
   if (i === 4 || i === 16) return;
   const svg = $("#figure svg")
     .outerHTML.replaceAll('id="', 'id="large-')

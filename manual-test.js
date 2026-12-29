@@ -5,15 +5,66 @@ const b = await chromium.launch({
   args: ["--enable-unsafe-swiftshader"],
 });
 try {
-  const a = await b.newPage({ viewport: { width: 950, height: 614 } });
+  const a = await b.newPage({
+    hasTouch: true,
+    viewport: { width: 950, height: 614 },
+  });
   const err = [];
   a.on("pageerror", (e) => err.push(e.message));
   await a.goto(process.env.URL || "http://127.0.0.1:8145/");
   await a.waitForSelector("#controls button", { timeout: 6000 });
+  await a.waitForSelector(".orbit", { timeout: 6000 });
+  const view = async () =>
+    (await a.getAttribute("#figure", "data-view")).split(",").map(Number);
+  const home = await view();
+  const rect = await a.locator(".orbit").boundingBox();
+  const pos = (x, y) => [rect.x + x * rect.width, rect.y + y * rect.height];
+  const drag = async (x, y, d) => {
+    const [l, t] = pos(x, y);
+    await a.mouse.move(l, t);
+    await a.mouse.down();
+    await a.mouse.move(l + d, t, { steps: 4 });
+    await a.mouse.up();
+  };
+  await drag(0.1, 0.45, 125);
+  assert.notEqual((await view())[0], home[0]);
+  await a.mouse.wheel(0, -130);
+  await a.waitForFunction(
+    () =>
+      Number(document.querySelector("#figure").dataset.view.split(",")[2]) > 1,
+  );
+  await a.click(".camera-tools button:last-child");
+  assert.deepEqual(await view(), home);
+  const session = await a.context().newCDPSession(a);
+  for (const [type, delta] of [
+    ["touchStart", 32],
+    ["touchMove", 60],
+    ["touchEnd", 0],
+  ]) {
+    const [x, y] = pos(0.5, 0.5);
+    await session.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: delta
+        ? [
+            { id: 1, x: x - delta, y },
+            { id: 2, x: x + delta, y },
+          ]
+        : [],
+    });
+  }
+  assert.ok((await view())[2] > 1);
+  await a.click(".camera-tools button:last-child");
+  assert.equal(await a.locator("dialog[open]").count(), 0);
   await a.screenshot({ path: "/tmp/manual.png" });
-  await a.locator("#figure").press("Enter");
-  await a.waitForSelector(".magnified svg");
-  await a.keyboard.press("Escape");
+  await a.mouse.click(...pos(0.5, 0.46));
+  assert.equal(await a.innerText(".play"), "재생");
+  for (const [x, y, name] of [
+    [0.43, 0.66, "무릎"],
+    [0.55, 0.81, "발"],
+  ]) {
+    await a.mouse.click(...pos(x, y));
+    assert.equal(await a.innerText("#controls [aria-pressed=true]"), name);
+  }
   await a.locator("#controls button").last().click();
   await a.waitForFunction(
     () => document.querySelector(".playback input").value > 100,
@@ -28,15 +79,13 @@ try {
   await a.waitForFunction(
     () => document.querySelector(".playback input").value > 10,
   );
-  await a
-    .locator('#figure [data-key="neck"]')
-    .click({ position: { x: 70, y: 38 } });
+  await a.mouse.click(...pos(0.5, 0.25));
   assert.equal(
     await a.locator("#controls button").first().getAttribute("aria-pressed"),
     "true",
   );
   await a.evaluate(() => (location.hash = "step-2"));
-  await a.getByText("오른쪽 발", { exact: true }).click();
+  await a.getByText("주황 발목", { exact: true }).click();
   const scrub = async (v) =>
     a.evaluate((t) => {
       let el = document.querySelector(".playback input");
@@ -48,6 +97,11 @@ try {
   await scrub(520);
   assert.equal(await a.innerText(".plate-state"), "한 발로 서기");
   await a.evaluate(() => (location.hash = "step-3"));
+  await a.getByText("30도", { exact: true }).first().waitFor();
+  await a.waitForSelector(".orbit");
+  await scrub(0);
+  await drag(0.5, 0.25, 42);
+  assert.equal(await a.innerText("#controls [aria-pressed=true]"), "40도");
   for (let angle of [30, 40]) {
     await a
       .locator("#controls button")
@@ -60,7 +114,8 @@ try {
   assert.match(await a.innerText(".trials"), /30도 복귀[\s\S]+40도 넘어짐/);
   await a.emulateMedia({ reducedMotion: "reduce" });
   await a.evaluate(() => (location.hash = "step-1"));
-  await a.waitForSelector("#figure [data-key=neck]");
+  await a.waitForSelector("#controls button:nth-child(3):last-child");
+  await a.waitForSelector(".orbit");
   assert.equal(await a.innerText(".play"), "재생");
   await a.emulateMedia({ reducedMotion: "no-preference" });
   await a.setViewportSize({ width: 1261, height: 714 });
@@ -122,6 +177,14 @@ try {
   await a.reload();
   await a.click("#more");
   assert.equal(await a.inputValue("textarea"), "우리 오리");
+  await a.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await a.goto(new URL("#step-1", a.url()).href);
+  await a.reload();
+  await a.waitForSelector("#figure svg");
+  await a.locator("#figure").press("Enter");
+  await a.waitForSelector(".magnified svg", { timeout: 4000 });
   assert.deepEqual(err, []);
 } finally {
   await b.close();
