@@ -811,3 +811,14 @@ dialog:has(.magnified) {
     padding: 2px 1px;
   }
 }
+@media (min-width: 801px) and (min-height: 701px) {
+  body:has(.body-lab) nav {
+    padding-block: 5px;
+  }
+  body:has(.body-lab) footer {
+    padding-block: 7px;
+  }
+  .body-lab + #instructions {
+    padding-block: 15px;
+  }
+}

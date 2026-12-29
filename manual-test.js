@@ -28,7 +28,9 @@ try {
   await a.waitForFunction(
     () => document.querySelector(".playback input").value > 10,
   );
-  await a.locator('#figure [data-key="neck"]').click({ position: { x: 70, y: 38 } });
+  await a
+    .locator('#figure [data-key="neck"]')
+    .click({ position: { x: 70, y: 38 } });
   assert.equal(
     await a.locator("#controls button").first().getAttribute("aria-pressed"),
     "true",
@@ -61,6 +63,23 @@ try {
   await a.waitForSelector("#figure [data-key=neck]");
   assert.equal(await a.innerText(".play"), "재생");
   await a.emulateMedia({ reducedMotion: "no-preference" });
+  await a.setViewportSize({ width: 1261, height: 714 });
+  for (let n = 1; n <= 3; n++) {
+    await a.evaluate((n) => (location.hash = "step-" + n), n);
+    await a.waitForFunction(
+      (n) => document.querySelector("progress").value === n,
+      n,
+    );
+    for (const button of await a.locator("#controls button").all()) {
+      await button.click();
+      assert.ok(
+        await a.evaluate(
+          () => document.documentElement.scrollHeight <= innerHeight + 1,
+        ),
+      );
+    }
+  }
+  await a.setViewportSize({ width: 950, height: 614 });
   for (const mobile of [false, true]) {
     if (mobile) await a.setViewportSize({ width: 375, height: 812 });
     for (let n = 1; n <= 24; n++) {
