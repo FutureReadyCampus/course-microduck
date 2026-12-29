@@ -888,3 +888,108 @@ dialog:has(.magnified) {
     width: 44px;
   }
 }
+.explode {
+  position: absolute;
+  left: 6px;
+  bottom: 12px;
+  padding: 9px 12px;
+  background: #ffc84a;
+  border: 1px solid #cd8700;
+  box-shadow: 0 3px #ca8c11;
+  color: #392400;
+  font-size: 16px;
+}
+.bench,
+.body-lab .split,
+.working .explode,
+.working .playback:not(.split),
+.working + #instructions > :not(.bench, #unit) {
+  display: none;
+}
+.working + #instructions .bench {
+  display: block;
+}
+.working .split {
+  display: flex;
+}
+.bins {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.bins button {
+  padding: 7px;
+  font-size: 16px;
+}
+.bins button[aria-pressed="true"] {
+  background: #067564;
+  color: white;
+}
+.bench p {
+  font-size: 16px;
+  margin: 7px 0;
+}
+.bench [role="status"] {
+  background: #dbf5ec;
+  color: #095647;
+  border-left: 4px solid #038172;
+  padding: 8px;
+  margin: 9px 0;
+  min-height: 60px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.bench small {
+  font-size: 13px;
+  color: #36516d;
+}
+.split button:last-child {
+  background: #194976;
+  color: white;
+}
+@media (max-width: 800px) {
+  .explode {
+    font-size: 14px;
+    padding: 6px;
+  }
+  .split button {
+    font-size: 13px;
+    padding: 3px;
+  }
+}
+.bench-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bench-head button {
+  background: #ffcf58;
+  color: #402800;
+  border: 1px solid #de9b1b;
+  font-size: 15px;
+  padding: 6px 10px;
+}
+.bench-head h1 {
+  margin: 6px 0;
+}
+@media (max-width: 800px) {
+  .working + #instructions #unit {
+    display: none;
+  }
+  .bench .bins button {
+    padding: 4px;
+    min-height: 38px;
+  }
+  .bench .bins {
+    gap: 4px;
+  }
+  .bench p {
+    margin: 5px 0;
+  }
+  .bench [role="status"] {
+    font-size: 15px;
+    padding: 5px;
+    min-height: 0;
+    margin: 6px 0;
+  }
+}

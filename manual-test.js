@@ -13,7 +13,7 @@ try {
   a.on("pageerror", (e) => err.push(e.message));
   await a.goto(process.env.URL || "http://127.0.0.1:8145/");
   await a.waitForSelector("#controls button", { timeout: 6000 });
-  await a.waitForSelector(".orbit", { timeout: 6000 });
+  await a.waitForSelector(".orbit", { timeout: 20000 });
   const view = async () =>
     (await a.getAttribute("#figure", "data-view")).split(",").map(Number);
   const home = await view();
@@ -56,11 +56,11 @@ try {
   await a.click(".camera-tools button:last-child");
   assert.equal(await a.locator("dialog[open]").count(), 0);
   await a.screenshot({ path: "/tmp/manual.png" });
-  await a.mouse.click(...pos(0.5, 0.46));
+  await a.mouse.click(...pos(0.5, 0.5));
   assert.equal(await a.innerText(".play"), "재생");
   for (const [x, y, name] of [
-    [0.43, 0.66, "무릎"],
-    [0.55, 0.81, "발"],
+    [0.44, 0.61, "무릎"],
+    [0.56, 0.82, "발"],
   ]) {
     await a.mouse.click(...pos(x, y));
     assert.equal(await a.innerText("#controls [aria-pressed=true]"), name);
@@ -79,7 +79,7 @@ try {
   await a.waitForFunction(
     () => document.querySelector(".playback input").value > 10,
   );
-  await a.mouse.click(...pos(0.5, 0.25));
+  await a.mouse.click(...pos(0.46, 0.26));
   assert.equal(
     await a.locator("#controls button").first().getAttribute("aria-pressed"),
     "true",
@@ -117,6 +117,34 @@ try {
   await a.waitForSelector("#controls button:nth-child(3):last-child");
   await a.waitForSelector(".orbit");
   assert.equal(await a.innerText(".play"), "재생");
+  await a.click(".explode");
+  await drag(0.69, 0.38, -88);
+  assert.equal(await a.innerText(".plate-state"), "조립 1 / 6");
+  await a.click(".bench-head button");
+  const bins = a.locator(".bins button");
+  for (let i = 0; i < 6; i++) {
+    const clue = await a.innerText(".bench p");
+    const ix = ["머리", "앞을", "꽥꽥", "등에", "목 아래", "무릎"].findIndex(
+      (prefix) => clue.startsWith(i + 1 + "번 문제 · " + prefix),
+    );
+    assert.ok(ix >= 0, clue);
+    if (i === 0) {
+      await bins.nth((ix + 1) % 6).click();
+      assert.match(await a.innerText(".bench [role=status]"), /다시 살펴/);
+    }
+    await bins.nth(ix).click();
+    assert.ok(
+      (await a.innerText(".bench [role=status]")).includes(
+        (await bins.nth(ix).innerText()).slice(2),
+      ),
+    );
+    assert.equal(await a.locator(".bins [aria-pressed=true]").count(), i + 1);
+    assert.ok(
+      await a.evaluate(() => document.body.scrollHeight <= innerHeight + 1),
+    );
+  }
+  assert.equal(await a.innerText(".plate-state"), "조립 완료!");
+  await a.click(".split button:last-child");
   await a.emulateMedia({ reducedMotion: "no-preference" });
   await a.setViewportSize({ width: 1261, height: 714 });
   for (let n = 1; n <= 3; n++) {

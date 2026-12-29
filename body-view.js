@@ -1,3 +1,6 @@
+import { makeDuck, units } from "./duck.js";
+export { loadDuck } from "./duck.js";
+import { workshop } from "./workshop.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 const V = T.Vector3,
@@ -10,8 +13,8 @@ const shell = 0xf6fbff,
   dark = 0x193149,
   black = 0x071728,
   cyan = 0x31f7ee;
-const up = new V(0, 1, 0);
-export function mountViewer(host, page, actions) {
+
+export function mountViewer(host, page, actions, data) {
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
   if (!gl) return;
@@ -25,8 +28,7 @@ export function mountViewer(host, page, actions) {
     camera = new T.OrthographicCamera(-300, 300, 200, -200, 1, 2400);
   const lab = page === 2;
   const shapes = new Map(),
-    clickable = [],
-    eyes = [];
+    clickable = [];
   function group(parent, x = 0, y = 0, z = 0, id) {
     const g = new T.Group();
     g.position.set(x, y, z);
@@ -87,61 +89,7 @@ export function mountViewer(host, page, actions) {
     scene.add(l);
   }
   const root = group(scene);
-  const body = group(root, 0, 0, 0, 3);
-  const head = group(body, 0, 186, 0, 0);
-  box(body, dark, 0, 117, 0, 129, 23, 71, 9);
-  box(body, shell, 0, 149, 0, 136, 69, 80, 16);
-  box(body, steel, 0, 150, 39, 81, 38, 6, 3);
-  box(body, black, 0, 150, 43, 70, 30, 5, 3);
-  for (let k = 0; k < 5; k++)
-    box(
-      body,
-      k === 0 ? gold : cyan,
-      -24 + 12 * k,
-      150,
-      46,
-      7,
-      k === 0 ? 15 : 10,
-      2,
-      1,
-    );
-  box(body, dark, 0, 151, -40, 90, 50, 8, 4);
-  for (let k = 0; k < 5; k++)
-    box(body, steel, 0, 137 + 7 * k, -45, 65, 3, 3, 1);
-  for (let s of [-1, 1]) {
-    drum(body, dark, 69 * s, 150, 0, 20, 7, "x");
-    drum(body, steel, 73 * s, 150, 0, 14, 3, "x");
-    drum(body, blue, 75 * s, 150, 0, 9, 3, "x");
-    for (let j of [-1, 1])
-      drum(body, steel, 51 * s, 149 + 14 * j, 39, 3, 4, "z");
-  }
-  drum(body, dark, 0, 183, 0, 33, 14);
-  drum(body, gold, 0, 186, 0, 34, 5);
-  box(head, shell, 0, 44, 0, 176, 88, 90, 22);
-  box(head, steel, 0, 45, 41, 149, 76, 16, 8);
-  box(head, black, 0, 45, 45, 144, 72, 17, 8);
-  box(head, gold, 0, 14, 61, 77, 14, 36, 6);
-  box(head, dark, 0, 6, 59, 69, 3, 31, 1);
-  box(head, orange, 0, 2, 59, 65, 6, 31, 3);
-  for (const s of [-1, 1]) {
-    eyes.push(box(head, cyan, 39 * s, 49, 54, 15, 29, 5, 2.5));
-    drum(head, dark, 17 * s, 21, 67, 3, 1);
-    drum(head, dark, 86 * s, 44, 0, 22, 6, "x");
-    drum(head, steel, 89 * s, 44, 0, 18, 4, "x");
-    drum(head, gold, 92 * s, 44, 0, 13, 4, "x");
-    drum(head, dark, 95 * s, 44, 0, 6, 3, "x");
-    for (const j of [-1, 1])
-      drum(head, steel, s * 59, 44 + 23 * j, -45, 3, 2, "z");
-  }
-  for (let j = -3; j <= 3; j++) box(head, dark, j * 9, 88, 0, 4, 2, 26, 1);
-  box(head, steel, 0, 44, -44, 90, 47, 4, 2);
-  for (let j = -2; j <= 2; j++)
-    box(head, dark, 0, 44 + j * 7, -47, 62, 3, 2, 1);
-  if (!lab) {
-    drum(head, dark, 54, 89, -13, 11, 7);
-    drum(head, steel, 54, 100, -13, 4, 19);
-    drum(head, gold, 54, 112, -13, 8, 10);
-  }
+  const move = makeDuck(data, root, page, clickable, shapes);
   const w = lab ? 570 : 345;
   const base = group(scene, lab ? 113 : 0, 0, 0);
   box(base, dark, 0, -17, 0, w - 6, 22, 210, 10);
@@ -177,46 +125,13 @@ export function mountViewer(host, page, actions) {
     m.rotation.x = Math.PI / 2;
     return m;
   }
-  function segment() {
-    const g = group(root, 0, 0, 0, 1);
-    drum(g, dark, 0, 0, 0, 14, 53);
-    box(g, steel, 0, 0, 0, 33, 36, 30, 5);
-    box(g, shell, 0, 0, 15, 24, 25, 4);
-    return g;
-  }
-  function connect(g, a, b) {
-    g.position.copy(a).lerp(b, 0.5);
-    g.scale.y = a.distanceTo(b) / 53;
-    g.quaternion.setFromUnitVectors(up, b.clone().sub(a).normalize());
-  }
-  const legs = [-1, 1].map((s, j) => {
-    const foot = group(root, s * 46, 0, 45, 2 + j * 2);
-    const band = page === 1 ? (j ? orange : blue) : gold;
-    box(foot, dark, 0, 3, -45, 68, 6, 90, 3);
-    box(foot, gold, 0, 12, -45, 68, 14, 90, 6);
-    box(foot, band, 0, 12, -45, 69, 6, 91, 3);
-    for (let n = -1; n <= 1; n++) box(foot, band, n * 14, 19, -15, 7, 4, 20, 2);
-    drum(foot, dark, 0, 20, -45, 21, 8);
-    drum(foot, band, 0, 26, -45, 19, 7);
-    const knee = group(root, 0, 0, 0, 1);
-    drum(knee, dark, 0, 0, 0, 18, 40, "x");
-    for (let dir of [-1, 1]) {
-      drum(knee, steel, 21 * dir, 0, 0, 15, 4, "x");
-      drum(knee, band, 24 * dir, 0, 0, 11, 4, "x");
-      drum(knee, dark, 26 * dir, 0, 0, 5, 3, "x");
-    }
-    const thigh = segment(),
-      shin = segment();
-    for (const m of [knee, thigh, shin])
-      m.traverse((child) => {
-        child.userData.leg = j;
-      });
-    const pad = group(scene, s * 46, 0.65, 0);
+  const pads = [-1, 1].map((s) => {
+    const pad = group(scene, s * 50, 0.65, 2);
     if (!lab) {
-      box(pad, 0x1ccdb7, 0, 0, 0, 82, 1, 108, 1);
-      ring(pad, 63, 1.3, 0x008775);
+      box(pad, 0x1ccdb7, 0, 0, 0, 54, 1, 74, 1);
+      ring(pad, 47, 1.3, 0x008775);
     }
-    return { s, foot, knee, thigh, shin, pad };
+    return pad;
   });
   const balance = group(scene);
   const point = mesh(balance, shell, new T.SphereGeometry(9, 18, 14), 0, 0, 0);
@@ -277,12 +192,16 @@ export function mountViewer(host, page, actions) {
     focus = center.clone();
   }
   home();
+  const bench =
+    page === 0 ? workshop(host, actions, () => pose(current), home) : null;
+  const progress = units.map(() => 0);
   function draw() {
     const width = host.clientWidth,
       height = host.clientHeight;
     if (!width || !height) return;
     const aspect = width / height;
     span = Math.max(lab ? 411 : 398, (lab ? 604 : 414) / aspect);
+    span += (bench?.spread || 0) * 85;
     camera.left = (-span * aspect) / 2;
     camera.right = -camera.left;
     camera.top = span / 2;
@@ -302,7 +221,9 @@ export function mountViewer(host, page, actions) {
     host.dataset.view = [yaw, pitch, zoom].map((n) => n.toFixed(3)).join(",");
     const id = hover?.id;
     let title;
-    if (lab)
+    if (bench?.active)
+      title = hover ? units[hover.idx]?.[0] || "모터와 뼈대" : "부품 선택";
+    else if (lab)
       title = drag?.tilt
         ? (active + 1) * 10 + "도 · 놓아 보세요"
         : "기울기 " + Math.round(Math.abs(current?.deg || 0)) + "도";
@@ -341,41 +262,28 @@ export function mountViewer(host, page, actions) {
         0,
       );
     } else {
-      body.position.set(x, -y, 0);
-      head.rotation.x = choice === 0 && page === 0 ? nod * 0.36 : 0;
       point.position.set(x, 138 - y, 0);
-      for (const eye of eyes) eye.scale.y = 1 - 0.94 * blink;
     }
+    const spread = bench?.spread || 0;
+    move(values, spread, bench?.progress || progress, bench);
+    base.visible = spread < 0.2;
+    shadow.visible = spread < 0.2;
+    pads.forEach(
+      (pad, i) => (pad.visible = spread < 0.2 && !(choice === i && lift > 0.5)),
+    );
     guide.position.copy(point.position);
     guide.position.y /= 2;
     guide.scale.y = point.position.y;
     target.position.set(point.position.x, 2, 0);
     shadow.position.set(point.position.x, 1.3, 0);
-    for (const [j, { s, foot, knee, thigh, shin, pad }] of legs.entries()) {
-      const raised = lab ? 0 : choice === j ? lift : 0;
-      pad.visible = raised < 0.5;
-      foot.position.y = raised;
-      foot.rotation.x = lab ? 0 : toe * 0.44;
-      const a = new V(0, 27, -45)
-        .applyQuaternion(foot.quaternion)
-        .add(foot.position);
-      const h = body.position.clone().add(new V(s * 40, 111, 0));
-      const d = h.clone().sub(a);
-      const k = h.clone().lerp(a, 0.5);
-      if (!lab)
-        k.addScaledVector(
-          new V(0, -d.z, d.y).normalize(),
-          Math.sqrt(Math.max(0, 56 ** 2 - d.lengthSq() / 4)),
-        );
-      knee.position.copy(k);
-      connect(shin, a, k);
-      connect(thigh, k, h);
-    }
     for (const m of clickable) {
       const id = m.userData.id;
-      const lit = hover
-        ? hover.id === id && hover.leg === m.userData.leg
-        : page === 0 && (id === active || (id === 4 && active === 2));
+      const lit = bench?.active
+        ? hover?.idx === m.userData.idx ||
+          (bench.pulse > 0.25 && bench.part === m.userData.idx)
+        : hover
+          ? hover.id === id && hover.leg === m.userData.leg
+          : page === 0 && (id === active || (id === 4 && active === 2));
       if (m.material.color.getHex() !== cyan) {
         m.material.emissive.setHex(lit ? 0x054980 : 0);
         m.material.emissiveIntensity = hover?.id != null ? 0.58 : 0.24;
@@ -413,13 +321,28 @@ export function mountViewer(host, page, actions) {
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size > 1) {
+      if (drag?.pull) bench.release(drag.part.idx, true);
       pinch = dist();
       drag = null;
       return;
     }
     const part = hit(e);
+    hover = part;
+    let pull;
+    if (bench?.active && part?.idx >= 0) {
+      const m = clickable.find((m) => m.userData === part);
+      const axis = m.travel
+        .clone()
+        .applyQuaternion(m.parent.getWorldQuaternion(new T.Quaternion()))
+        .applyQuaternion(camera.quaternion.clone().invert());
+      const vector = new T.Vector2(axis.x, -axis.y).multiplyScalar(
+        (canvas.clientHeight * zoom) / span,
+      );
+      pull = { vector, start: bench.progress[part.idx] };
+    }
     drag = {
       part,
+      pull,
       x: e.clientX,
       y: e.clientY,
       yaw,
@@ -459,7 +382,14 @@ export function mountViewer(host, page, actions) {
     if (Math.hypot(dx, dy) < 5 && !drag.moved) return;
     drag.moved = true;
     canvas.style.cursor = "grabbing";
-    if (drag.tilt) {
+    if (drag.pull) {
+      const { vector, start } = drag.pull;
+      bench.pull(
+        drag.part.idx,
+        start +
+          (vector.x * dx + vector.y * dy) / Math.max(144, vector.lengthSq()),
+      );
+    } else if (drag.tilt) {
       const v = clamp(drag.choice + Math.round(dx / 36), 0, 3);
       actions.preview(v);
     } else {
@@ -479,9 +409,12 @@ export function mountViewer(host, page, actions) {
         e.clientX < canvas.getBoundingClientRect().left + host.clientWidth / 2
           ? -0.52
           : 0.52;
+    if (d?.pull && d.moved) bench.release(d.part.idx, e.type !== "pointerup");
     if (e.type === "pointerup" && d?.part) {
       const { id, leg } = d.part;
-      if (lab) actions.start(d.moved ? active : (active + 1) % 4);
+      if (bench?.active) {
+        if (!d.moved) bench.select(d.part.idx);
+      } else if (lab) actions.start(d.moved ? active : (active + 1) % 4);
       else if (!d.moved) {
         if (id === 3 || (page === 1 && id === 0)) actions.toggle();
         else
@@ -515,7 +448,7 @@ export function mountViewer(host, page, actions) {
     switch (e.key) {
       case "Enter":
       case " ":
-        actions.toggle();
+        if (!bench?.active) actions.toggle();
         break;
       case "ArrowRight":
         yaw += 0.2;
@@ -550,6 +483,7 @@ export function mountViewer(host, page, actions) {
   return {
     pose,
     dispose() {
+      bench?.dispose();
       observer.disconnect();
       scene.traverse((m) => m.material?.dispose());
       shapes.forEach((g) => g.dispose());

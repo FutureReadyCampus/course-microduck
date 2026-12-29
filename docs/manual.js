@@ -288,6 +288,9 @@ $("#more").onclick = () => {
       "</p><p>" +
       extra +
       "</p>" +
+      (j === 0
+        ? '<p>3D 모형 © <a href="https://github.com/pollen-robotics/microduck_rl">Pollen Robotics</a> · 웹용으로 단순화하고 색과 움직임을 더했어요. <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · <a href="model-credit.txt">변경 내역과 이용 조건</a></p>'
+        : "") +
       (i === 2
         ? '<p><a href="practice/balance.xml" download>무조코 모형 파일 받기 ↓</a></p>'
         : "") +

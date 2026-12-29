@@ -399,20 +399,27 @@ export function bodyLesson(page, steps, onDone) {
   explain();
   schedule();
   import("./body-view.js")
-    .then(({ mountViewer }) => {
+    .then(async ({ mountViewer, loadDuck }) => {
+      const data = await loadDuck();
       if (disposed) return;
-      viewer = mountViewer(figure, page, {
-        start,
-        toggle,
-        preview(n) {
-          pause();
-          choice = n;
-          p = 0;
-          status();
-          show();
-          explain();
+      viewer = mountViewer(
+        figure,
+        page,
+        {
+          start,
+          toggle,
+          complete: onDone,
+          preview(n) {
+            pause();
+            choice = n;
+            p = 0;
+            status();
+            show();
+            explain();
+          },
         },
-      });
+        data,
+      );
       if (!viewer) return;
       figure.setAttribute("role", "group");
       figure.setAttribute(

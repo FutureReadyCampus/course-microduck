@@ -44,3 +44,11 @@ GitHub Pages는 main의 docs를 배포합니다. JS 수정 후 번들을 다시 
 
 - [무조코 공식 사이트](https://mujoco.org/) · MuJoCo 4.2.0에서 [경사면 파일](docs/practice/slope.xml)을 열고 기본 시간 간격으로 550회 계산한 1.1초 시점의 직접 촬영 화면입니다. 마찰계수는 파랑 1, 주황 0.08입니다. 같은 크기와 질량의 상자를 사용했습니다. 내려받은 XML 파일을 MuJoCo의 simulate 창에 끌어 놓고 관찰할 수 있습니다.
 - [Microduck Lab 화면 원본](https://github.com/jonathanhawkins/microduck-lab/blob/main/docs/media/viewer.png) · Jonathan Hawkins의 프로젝트에서 공개한 화면을 그대로 수록했습니다. [Apache 2.0](docs/screens/Apache-2.0.txt)
+
+## 1장 오리 조립소
+
+[첫 단계](https://futurereadycampus.github.io/course-microduck/#step-1)에서 **분해하기**를 누르세요. 점선을 따라 부품을 끌거나 이름을 누르면 부품을 끼우고 뺄 수 있습니다. **수수께끼**를 누르면 여섯 가지 부품을 찾는 문제가 무작위 순서로 나옵니다. 실제 정비 절차와 분해 순서는 다릅니다.
+
+[공식 Microduck 모형](https://github.com/pollen-robotics/microduck_rl/tree/5cb94acc14fdaeca0e0e2b20e076b18761db0aaf/src/mjlab_microduck/robot/microduck) © Pollen Robotics. STL 39종을 단순화해 웹용으로 변환했습니다. 조립한 외형은 robot_walk.xml의 시각 요소 67개와 관절축 15개를 사용합니다. 색상, 동작과 분해 경로는 수업용으로 구성했습니다. [변환 모델과 원본의 이용 조건](docs/model-credit.txt)은 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)입니다. 상업적 사용은 이 라이선스에서 허용하지 않습니다.
+
+위 버전의 microduck_rl을 준비한 뒤 저장소 루트에서 `pack-model.py` 상단의 명령을 실행하면 `docs/microduck.bin`을 다시 만들 수 있습니다.
